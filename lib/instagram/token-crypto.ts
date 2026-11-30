@@ -1,12 +1,14 @@
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes } from "node:crypto";
 
 /**
- * Cifrado del token de Instagram en la base (AES-256-GCM).
- * La clave se deriva de un secreto del servidor que nunca se guarda en la base.
+ * Cifrado de secretos guardados en la base (AES-256-GCM): el token de
+ * Instagram y la clave de la API de IA. La clave de cifrado se deriva de un
+ * secreto del servidor que nunca se guarda en la base; `purpose` separa las
+ * claves de cada uso (la de uno no sirve para descifrar lo del otro).
  */
 
-export function deriveTokenKey(secret: string): Buffer {
-  return Buffer.from(hkdfSync("sha256", secret, "relojes-carrasco", "instagram-token", 32));
+export function deriveTokenKey(secret: string, purpose = "instagram-token"): Buffer {
+  return Buffer.from(hkdfSync("sha256", secret, "relojes-carrasco", purpose, 32));
 }
 
 export function encryptToken(token: string, key: Buffer): string {

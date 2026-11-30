@@ -3,13 +3,8 @@ import "server-only";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { estimateCostUsd } from "@/lib/ai/product-suggestion";
 import { listingSchema, type ListingDetection } from "@/lib/ai/listing";
-import {
-  AiNotConfiguredError,
-  Anthropic,
-  SYSTEM_PROMPT,
-  aiConfigured,
-  aiModel,
-} from "@/services/ai/product-detection";
+import { SYSTEM_PROMPT } from "@/services/ai/product-detection";
+import { createAiClient, type Anthropic } from "@/services/ai/client";
 
 /**
  * Lectura de una historia o publicación de Instagram: la misma ficha que
@@ -28,10 +23,7 @@ export async function detectListingFromImages(input: {
   imageUrls: string[];
   source: "historia" | "publicacion";
 }): Promise<{ listing: ListingDetection; costUsd: number; model: string }> {
-  if (!aiConfigured()) throw new AiNotConfiguredError();
-
-  const client = new Anthropic();
-  const model = aiModel();
+  const { client, model } = await createAiClient();
 
   const imageBlocks: Anthropic.ImageBlockParam[] = input.imageUrls.map((url) => ({
     type: "image",

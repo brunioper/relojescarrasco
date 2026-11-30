@@ -3,7 +3,7 @@ import "server-only";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { estimateCostUsd } from "@/lib/ai/product-suggestion";
 import { normalizeScript, reelScriptSchema, type ReelScript } from "@/lib/video/script";
-import { AiNotConfiguredError, Anthropic, aiConfigured, aiModel } from "@/services/ai/product-detection";
+import { createAiClient, type Anthropic } from "@/services/ai/client";
 
 /**
  * Guion de un reel a partir de cuadros del video que subió el dueño.
@@ -60,10 +60,7 @@ export async function writeReelScript(input: {
   durationSec: number;
   product: ReelScriptProduct | null;
 }): Promise<{ script: ReelScript; costUsd: number; model: string }> {
-  if (!aiConfigured()) throw new AiNotConfiguredError();
-
-  const client = new Anthropic();
-  const model = aiModel();
+  const { client, model } = await createAiClient();
 
   const content: Anthropic.ContentBlockParam[] = [];
   for (const frame of input.frames) {

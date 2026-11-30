@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireAdminPage } from "@/lib/auth/session";
 import { ProductForm } from "@/components/admin/product-form";
-import { aiConfigured } from "@/services/ai/product-detection";
+import { isAiConnected } from "@/services/ai/client";
 import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Nuevo producto" };
@@ -33,7 +33,7 @@ export default async function NewProductPage({
       </div>
       <ProductForm
         defaultValues={isAccessory ? { category: "accesorio" } : undefined}
-        aiEnabled={aiConfigured()}
+        aiEnabled={await isAiConnected()}
       />
     </div>
   );

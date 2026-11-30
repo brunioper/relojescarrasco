@@ -6,13 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { productImageUrl } from "@/lib/storage";
 import { MAX_AI_IMAGES, toFormSuggestion } from "@/lib/ai/product-suggestion";
 import { readAiBudget, recordAiUsage } from "@/services/ai/budget";
-import {
-  AiNotConfiguredError,
-  Anthropic,
-  aiConfigured,
-  detectProductFromImages,
-  type DetectionImage,
-} from "@/services/ai/product-detection";
+import { describeAiError } from "@/lib/ai/connection";
+import { AiNotConfiguredError, Anthropic, isAiConnected } from "@/services/ai/client";
+import { detectProductFromImages, type DetectionImage } from "@/services/ai/product-detection";
 
 export const dynamic = "force-dynamic";
 // La lectura de varias fotos puede tardar: se amplía el límite de la función.
@@ -23,7 +19,7 @@ export const maxDuration = 60;
  *
  * Seguridad y costos:
  *  - Solo administradores con sesión.
- *  - La API key vive en el servidor (ANTHROPIC_API_KEY); nunca llega al navegador.
+ *  - La API key vive en el servidor (cifrada en la base, o en Vercel); nunca llega al navegador.
  *  - Tope de gasto mensual (ai_monthly_budget_usd, por defecto US$ 5): al
  *    alcanzarlo, la IA deja de responder hasta el mes siguiente.
  *  - No guarda nada en el producto: devuelve una sugerencia para revisar.
@@ -58,10 +54,11 @@ export async function POST(request: Request) {
   const ctx = await requireAdminAction();
   if (!ctx) return json(401, "No tiene permisos.");
 
-  if (!aiConfigured()) {
+  const admin = createAdminClient();
+  if (!(await isAiConnected(admin))) {
     return json(
       503,
-      "La carga con IA todavía no está activada (falta la clave de la API). Ver BLOQUEOS.md."
+      "La IA todavía no está conectada: un administrador la conecta en Configuración → Inteligencia artificial."
     );
   }
 
@@ -101,7 +98,6 @@ export async function POST(request: Request) {
   }
 
   // Tope de gasto mensual.
-  const admin = createAdminClient();
   const { usage, budget, exceeded } = await readAiBudget(admin);
   if (exceeded) {
     return json(
@@ -129,20 +125,20 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     if (error instanceof AiNotConfiguredError) {
-      return json(503, "La carga con IA todavía no está activada.");
+      return json(503, "La IA todavía no está conectada (Configuración → Inteligencia artificial).");
     }
-    if (error instanceof Anthropic.AuthenticationError) {
-      return json(503, "La clave de la API de IA no es válida. Revisala en la configuración.");
+    if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
+      return json(503, `${describeAiError({ status: error.status, message: error.message })} (Configuración → Inteligencia artificial)`);
     }
     if (error instanceof Anthropic.RateLimitError) {
       return json(429, "La IA está ocupada. Probá de nuevo en un minuto.");
     }
-    if (error instanceof Anthropic.BadRequestError) {
+    if (error instanceof Anthropic.BadRequestError && !/credit balance/i.test(error.message)) {
       return json(400, "La IA no pudo leer las fotos. Probá con otras (JPG, PNG o WebP).");
     }
     if (error instanceof Anthropic.APIError) {
       console.error("[ia] error de la API", { status: error.status });
-      return json(502, "La IA no respondió. Podés completar la ficha a mano o reintentar.");
+      return json(502, `${describeAiError({ status: error.status, message: error.message })} Mientras tanto, podés completar la ficha a mano.`);
     }
     console.error("[ia] error inesperado");
     return json(500, "No se pudo completar la ficha con IA. Podés cargarla a mano.");

@@ -4,7 +4,8 @@ import { requireAdminAction } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { MAX_VIDEO_SECONDS } from "@/lib/video/script";
 import { readAiBudget, recordAiUsage } from "@/services/ai/budget";
-import { AiNotConfiguredError, Anthropic, aiConfigured } from "@/services/ai/product-detection";
+import { describeAiError } from "@/lib/ai/connection";
+import { AiNotConfiguredError, Anthropic, isAiConnected } from "@/services/ai/client";
 import { writeReelScript, type ReelScriptProduct } from "@/services/ai/reel-script";
 
 export const dynamic = "force-dynamic";
@@ -35,15 +36,15 @@ const fail = (status: number, error: string) => NextResponse.json({ ok: false, e
 export async function POST(request: Request) {
   const ctx = await requireAdminAction();
   if (!ctx) return fail(401, "No tiene permisos.");
-  if (!aiConfigured()) {
-    return fail(503, "Falta activar la IA (BLOQUEOS, punto 4). Podés escribir el guion a mano.");
+  const admin = createAdminClient();
+  if (!(await isAiConnected(admin))) {
+    return fail(503, "La IA no está conectada (Configuración → Inteligencia artificial). Podés escribir el guion a mano.");
   }
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return fail(400, "No se pudieron leer los cuadros del video.");
   const { projectId, duration, frames } = parsed.data;
 
-  const admin = createAdminClient();
   const { data: project } = await admin
     .from("video_projects")
     .select("id, product_id")
@@ -80,9 +81,11 @@ export async function POST(request: Request) {
     await admin.from("video_projects").update({ script: result.script }).eq("id", projectId);
     return NextResponse.json({ ok: true, script: result.script, costUsd: result.costUsd, monthUsd: next.usd });
   } catch (error) {
-    if (error instanceof AiNotConfiguredError) return fail(503, "Falta activar la IA.");
+    if (error instanceof AiNotConfiguredError) return fail(503, "La IA no está conectada (Configuración → Inteligencia artificial).");
     if (error instanceof Anthropic.RateLimitError) return fail(429, "La IA está ocupada. Probá en un minuto.");
-    if (error instanceof Anthropic.APIError) return fail(502, "La IA no respondió. Probá de nuevo.");
+    if (error instanceof Anthropic.APIError) {
+      return fail(502, describeAiError({ status: error.status, message: error.message }));
+    }
     console.error("[video] no se pudo escribir el guion");
     return fail(500, "No se pudo escribir el guion. Probá de nuevo.");
   }

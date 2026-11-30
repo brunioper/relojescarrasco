@@ -78,7 +78,8 @@ solo para relojes).
 
 ### Etapa 3 — Carga con IA
 
-Hecha (rama `etapa-3-carga-ia`). Se activa al cargar la API key de Claude (ver BLOQUEOS, paso 4).
+Hecha (rama `etapa-3-carga-ia`). Se activa pegando la clave de la API en el panel →
+Configuración → Inteligencia artificial (ver BLOQUEOS, punto 4).
 
 - En "Nuevo reloj" y en la ficha de cada producto: bloque "Completar la ficha con las fotos".
   Lee 1 a 8 fotos y propone marca, modelo, referencia, movimiento, materiales, título y

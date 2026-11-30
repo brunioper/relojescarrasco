@@ -18,7 +18,7 @@ import {
 } from "@/lib/instagram/media";
 import { downloadImage } from "@/services/instagram";
 import { readAiBudget, recordAiUsage } from "@/services/ai/budget";
-import { Anthropic, aiConfigured } from "@/services/ai/product-detection";
+import { Anthropic, isAiConnected } from "@/services/ai/client";
 import { detectListingFromImages } from "@/services/ai/listing-detection";
 import { sendInstagramDigestEmail } from "@/services/email";
 import {
@@ -347,6 +347,7 @@ export async function runInstagramSync(options: { actorId?: string | null } = {}
     const candidates = await loadCandidates(admin);
     const actorId = connection.connected_by ?? options.actorId ?? null;
     let budget = await readAiBudget(admin);
+    const aiReady = await isAiConnected(admin);
 
     for (const row of queue) {
       if (Date.now() > aiDeadline) {
@@ -355,11 +356,11 @@ export async function runInstagramSync(options: { actorId?: string | null } = {}
         summary.sinIa++;
         continue;
       }
-      if (!aiConfigured() || budget.exceeded) {
+      if (!aiReady || budget.exceeded) {
         await finish(admin, row.id, {
           status: "sin_ia",
-          reason: !aiConfigured()
-            ? "Falta activar la IA (BLOQUEOS, punto 4). Se procesa sola cuando esté."
+          reason: !aiReady
+            ? "Falta conectar la IA (Configuración → Inteligencia artificial). Se procesa sola cuando esté."
             : "Se alcanzó el tope mensual de IA. Se procesa cuando se renueve el mes.",
         });
         summary.sinIa++;

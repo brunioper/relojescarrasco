@@ -2,7 +2,7 @@ import { requireStaffPage } from "@/lib/auth/session";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { serverEnv } from "@/lib/env";
-import { aiConfigured } from "@/services/ai/product-detection";
+import { isAiConnected } from "@/services/ai/client";
 import { readAiBudget } from "@/services/ai/budget";
 import {
   InstagramNotSetUpError,
@@ -83,7 +83,7 @@ export default async function InstagramPage() {
       <InstagramConnectionCard
         connection={connection}
         isAdmin={isAdmin}
-        aiReady={aiConfigured()}
+        aiReady={await isAiConnected(admin)}
         aiSpend={{ usd: budget.usage.usd, budget: budget.budget }}
         scheduleReady={Boolean(serverEnv().CRON_SECRET)}
       />

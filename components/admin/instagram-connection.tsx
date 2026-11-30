@@ -82,7 +82,7 @@ export function InstagramConnectionCard({
   const stale = connection !== null && (lastCheck === null || now - lastCheck > STALE_MS);
 
   const warnings = [
-    !aiReady ? "Falta activar la IA (BLOQUEOS, punto 4): sin ella, lo nuevo queda esperando." : null,
+    !aiReady ? "Falta conectar la IA (Configuración → Inteligencia artificial): sin ella, lo nuevo queda esperando." : null,
     !scheduleReady ? "Falta la clave de la revisión automática (CRON_SECRET, BLOQUEOS punto 6)." : null,
     connection?.last_error ?? null,
     stale && scheduleReady
