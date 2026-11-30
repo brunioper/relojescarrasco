@@ -1,6 +1,7 @@
 import { requireStaffPage } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { dueFollowUpsCount } from "@/services/crm";
 
 export const metadata = {
   robots: { index: false, follow: false },
@@ -25,7 +26,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <AdminShell
       userName={ctx.profile.full_name || ctx.email || "Usuario"}
       userRole={ctx.profile.role}
-      badges={{ "/admin/instagram": await instagramToReview() }}
+      badges={{
+        "/admin/instagram": await instagramToReview(),
+        "/admin/clientes": await dueFollowUpsCount(await createClient()),
+      }}
     >
       {children}
     </AdminShell>

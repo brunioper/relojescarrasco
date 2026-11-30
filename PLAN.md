@@ -93,9 +93,29 @@ Configuración → Inteligencia artificial (ver BLOQUEOS, punto 4).
 
 ### Etapa 4 — CRM propio sobre Supabase
 
-- Clientes con historial, intereses, etapa del embudo y recordatorios.
-- Las consultas y los pedidos entran solos. Plantillas y respuesta sugerida por IA.
-- "Avisame cuando llegue un [modelo]".
+Hecha (rama `etapa-4-crm`). Se activa con BLOQUEOS, punto 7.1 (un SQL de 2 minutos). Guía:
+[docs/CRM.md](docs/CRM.md).
+
+- Panel → **Clientes**: etapa del embudo (nuevo, conversando, negociando, cliente, inactivo),
+  intereses, de dónde llegó, historial y próximo seguimiento. El menú muestra cuántos hay que
+  escribir hoy.
+- Los pedidos del sitio crean o enlazan al cliente solos (lo reconoce por teléfono en cualquier
+  formato o por Instagram) y quedan en su historial. Una venta con cliente lo pasa a "cliente".
+- "Avisame cuando llegue un [modelo]": formulario en el catálogo (y cuando una búsqueda no da
+  resultados). Al cargar un reloj que coincide, su ficha en el panel muestra quién lo esperaba,
+  con el mensaje listo para WhatsApp o Instagram.
+- Escribirle a un cliente: plantillas (llegó lo que buscabas, consulta, reserva, seguimiento,
+  pedido de reseña) o respuesta sugerida por IA a partir de lo que te escribió. Nunca se envía
+  nada solo.
+
+Pendiente: que las consultas de Instagram (DMs) entren solas (requiere la revisión de la app por
+Meta, Etapa 6).
+
+### Conexión de la IA desde el panel
+
+Hecha (rama `etapa-ia-conexion`). La clave de la API se pega en Configuración → Inteligencia
+artificial: se prueba antes de guardarse, se guarda cifrada y no hace falta tocar Vercel. Ahí
+mismo se elige el modelo, se ve el gasto del mes y se cambia el tope.
 
 ### Etapa 5 — Tienda de correas con pago online
 

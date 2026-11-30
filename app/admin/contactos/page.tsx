@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,7 +42,12 @@ export default async function ContactsPage() {
       <div>
         <h1 className="font-serif text-2xl">Clientes y proveedores</h1>
         <p className="text-sm text-muted-foreground">
-          Información privada: nunca se expone en el sitio público.
+          Información privada: nunca se expone en el sitio público. El historial, los seguimientos y
+          los avisos de cada cliente están en{" "}
+          <Link href="/admin/clientes" className="text-primary hover:underline">
+            Clientes
+          </Link>
+          .
         </p>
       </div>
 
@@ -71,7 +77,11 @@ export default async function ContactsPage() {
               )}
               {(customers ?? []).map((customer) => (
                 <TableRow key={customer.id}>
-                  <TableCell className="font-medium">{customer.full_name}</TableCell>
+                  <TableCell className="font-medium">
+                    <Link href={`/admin/clientes/${customer.id}`} className="hover:underline">
+                      {customer.full_name}
+                    </Link>
+                  </TableCell>
                   <TableCell className="text-sm">{customer.phone ?? "—"}</TableCell>
                   <TableCell className="text-sm">{customer.email ?? "—"}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">

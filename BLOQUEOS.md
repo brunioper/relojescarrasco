@@ -191,6 +191,22 @@ HACÉ ESTO:
 No se paga nada nuevo: el armado corre gratis en GitHub y los archivos se borran solos a los
 15 días.
 
+## 7.1 Activar el CRM (Etapa 4) — 2 minutos
+
+Con esto, en el panel → **Clientes** tenés el historial de cada cliente, seguimientos ("escribirle
+el jueves"), avisos "Avisame cuando llegue un [modelo]" y respuestas sugeridas por la IA. Los
+pedidos del sitio y los avisos entran solos. Guía: [docs/CRM.md](docs/CRM.md).
+
+HACÉ ESTO:
+
+1. Supabase → SQL Editor → New query → pegá el contenido de `supabase/produccion/etapa-4-crm.sql`
+   → **Run**. Abajo aparecen 3 filas.
+2. Avisame y publico la Etapa 4.
+
+Es seguro: agrega columnas a los clientes y dos tablas nuevas; no borra nada. Lo único que cambia
+en datos existentes es marcar como "cliente" a quien ya tiene una venta registrada. Si la página
+Clientes se abre antes de este paso, muestra estas mismas instrucciones (no se rompe nada).
+
 ## 8. Pago online de correas (Etapa 5)
 
 HACÉ ESTO:

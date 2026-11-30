@@ -37,6 +37,8 @@ import { CancelSaleButton } from "@/components/admin/cancel-sale-button";
 import { CompatibilityManager, VariantsManager } from "@/components/admin/variants-manager";
 import { variantLabel } from "@/lib/variants";
 import { StatCard } from "@/components/admin/stat-card";
+import { ProductWishesCard } from "@/components/admin/crm/product-wishes-card";
+import { siteUrl } from "@/lib/site";
 import type { ProductInput } from "@/lib/validation/schemas";
 
 export const metadata = { title: "Producto" };
@@ -371,6 +373,13 @@ export default async function ProductDetailAdminPage({
           )}
         </div>
       </section>
+
+      {isAdmin && product.status !== "vendido" && product.status !== "archivado" && (
+        <ProductWishesCard
+          product={product}
+          productUrl={`${siteUrl()}/catalogo/${product.slug}`}
+        />
+      )}
 
       <Tabs defaultValue="datos">
         <TabsList className="flex-wrap">
