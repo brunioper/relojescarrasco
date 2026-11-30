@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Plus, Upload, Watch } from "lucide-react";
 import { requireStaffPage } from "@/lib/auth/session";
+import { ProductQualityCard } from "@/components/admin/product-quality-card";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -100,6 +101,8 @@ export default async function ProductsPage({
           </div>
         )}
       </div>
+
+      {ctx.profile.role === "admin" && <ProductQualityCard />}
 
       <div className="flex flex-wrap gap-1">
         {(

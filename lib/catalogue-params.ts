@@ -5,6 +5,8 @@
  * inválido en la URL se descarta en lugar de romper la consulta.
  */
 
+import { brandLabel } from "@/lib/brands";
+
 export type CatalogueSort = "newest" | "oldest" | "price_asc" | "price_desc" | "updated";
 
 export const CATALOGUE_SORTS: readonly CatalogueSort[] = [
@@ -89,7 +91,8 @@ export function parseCatalogueParams(params: RawParams): CatalogueFilters {
 
   return {
     q: readParam(params, "q"),
-    brand: readParam(params, "marca"),
+    // "Tag Heur" en un link viejo se lee como "TAG Heuer".
+    brand: brandLabel(readParam(params, "marca")) || undefined,
     movement: oneOf(readParam(params, "movimiento"), MOVEMENT_VALUES),
     material: readParam(params, "material"),
     size: oneOf(

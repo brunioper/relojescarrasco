@@ -13,6 +13,7 @@ import {
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { productImageUrl } from "@/lib/storage";
+import { productHighlights } from "@/lib/product-highlights";
 
 export const revalidate = 300;
 
@@ -54,6 +55,7 @@ export default async function HomePage() {
   const arrivals = watches.filter((p) => p.id !== hero?.id).slice(0, 8);
 
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
+  const heroHighlights = hero ? productHighlights(hero).slice(0, 3) : [];
 
   return (
     <>
@@ -62,22 +64,22 @@ export default async function HomePage() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_85%_10%,oklch(0.4_0.03_78),transparent)]"
         />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-12 pt-8 sm:px-6 md:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20">
           <div className="max-w-xl">
             <p className="rise text-xs font-medium uppercase tracking-[0.28em] text-gold-soft">
               Carrasco · Montevideo
             </p>
-            <h1 className="rise rise-1 mt-5 font-serif text-[2.6rem] leading-[1.08] sm:text-6xl lg:text-[4.25rem]">
+            <h1 className="rise rise-1 mt-4 font-serif text-[2.25rem] leading-[1.08] sm:mt-5 sm:text-6xl lg:text-[4.25rem]">
               Relojes con historia,{" "}
               <em className="font-normal italic text-gold-soft">elegidos uno por uno</em>
             </h1>
-            <p className="rise rise-2 mt-6 text-lg leading-relaxed text-primary-foreground/80">
+            <p className="rise rise-2 mt-4 text-base leading-relaxed text-primary-foreground/80 sm:mt-6 sm:text-lg">
               Compra y venta de relojes suizos nuevos y usados. Cada pieza se revisa y se verifica
               antes de llegar al catálogo.
             </p>
-            <div className="rise rise-3 mt-9 flex flex-wrap gap-3">
+            <div className="rise rise-3 mt-7 flex flex-wrap gap-3 sm:mt-9">
               <Link href="/catalogo" className={LIGHT_BUTTON}>
-                Ver el catálogo
+                {facets.watchCount > 1 ? `Ver los ${facets.watchCount} relojes` : "Ver el catálogo"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
@@ -92,13 +94,13 @@ export default async function HomePage() {
           {hero && heroImage && (
             <Link
               href={`/catalogo/${hero.slug}`}
-              className="rise rise-2 group relative mx-auto block w-full max-w-md pb-10 pl-5 focus-visible:outline-none lg:mr-0 lg:max-w-[29rem] lg:pl-8"
+              className="rise rise-2 group relative -order-1 mx-auto block w-full max-w-md pb-10 pl-5 focus-visible:outline-none lg:order-none lg:mr-0 lg:max-w-[29rem] lg:pl-8"
             >
               <span
                 aria-hidden="true"
                 className="absolute bottom-6 left-0 right-4 top-4 border border-gold/50 lg:right-5 lg:top-5"
               />
-              <div className="relative aspect-[4/5] overflow-hidden bg-primary-foreground/10">
+              <div className="relative aspect-square overflow-hidden bg-primary-foreground/10 sm:aspect-[4/5]">
                 <Image
                   src={heroImage}
                   alt={hero.cover_image_alt ?? hero.name}
@@ -113,6 +115,9 @@ export default async function HomePage() {
                   {hero.brand}
                 </p>
                 <p className="mt-1 font-serif text-xl leading-snug">{hero.name}</p>
+                {heroHighlights.length > 0 && (
+                  <p className="mt-1 text-sm text-muted-foreground">{heroHighlights.join(" · ")}</p>
+                )}
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <CataloguePrice
                     priceUsd={hero.price_usd}

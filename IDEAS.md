@@ -20,6 +20,18 @@ Esfuerzo: bajo (horas), medio (días), alto (semanas). Costo: todo US$ 0 salvo q
 | Portada propia: reloj destacado, marcas, recién llegados y contacto | La raíz del sitio presenta el negocio en vez de saltar directo al catálogo |
 | Vista previa con la marca al compartir links, ícono para la pantalla del iPhone | Los links enviados por WhatsApp o Instagram se ven profesionales |
 
+## Hechas (vidriera que convierte)
+
+| Idea | Por qué ayuda |
+| --- | --- |
+| Marcas y títulos siempre bien escritos en el sitio ("Tag Heur" → "TAG Heuer"), una marca por fila en filtros | Una marca mal escrita en un reloj caro hace dudar de la autenticidad |
+| Línea con lo que hace especial al reloj bajo el título ("Vintage, de 1964 · Automático · 34 mm") | Lo que vende un reloj usado queda arriba, no escondido en la tabla |
+| Descripción automática con los datos cargados cuando la ficha no tiene texto | Ninguna ficha queda vacía; Google también la lee |
+| Etiquetas "Nuevo ingreso" y "Vintage" en las tarjetas, año en cada tarjeta | Da motivos para entrar a la ficha y sensación de movimiento |
+| En el celular: el reloj destacado primero y el botón "Escribinos" siempre arriba | El tráfico de Instagram llega por celular y quiere ver el reloj y escribir |
+| "Ver los 13 relojes" en la portada | Un número concreto invita más que "Ver el catálogo" |
+| Panel → Revisar fichas, con corrección de un clic | Encontrar y arreglar lo que resta confianza sin buscar ficha por ficha |
+
 ## Próximas, por prioridad
 
 | # | Idea | Por qué ayuda | Esfuerzo | Costo |

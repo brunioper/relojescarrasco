@@ -5,6 +5,18 @@ issue: este repositorio es público. Las claves van donde indica cada paso.
 
 Última actualización: 18/11/2026
 
+## Urgente para vender: corregir fichas (10 minutos)
+
+Hoy 12 de los 13 relojes no tienen descripción, varias marcas están mal escritas ("Tag Heur",
+"Citzen") y un link termina en "-copia" (en relojería, "copia" suena a réplica). El sitio ya lo
+muestra corregido, pero conviene arreglarlo en la ficha:
+
+1. Panel → **Productos** → arriba, **Revisar fichas**. Para marca, título y link: **Corregir**
+   (un clic). Si el link cambia y lo habías compartido en Instagram, actualizalo ahí.
+2. En cada ficha sin descripción: **Completar la ficha con las fotos** (IA) o 2–3 oraciones
+   propias. Sumá fotos hasta tener 4 o más (esfera, perfil, fondo, broche).
+3. Revisá "Citizen manual": dice manual en el nombre pero el movimiento cargado es automático.
+
 ## Urgente para vender: cargar Instagram y WhatsApp (2 minutos)
 
 Hoy el sitio en producción **no muestra ningún botón de consulta**: ni "Consultar por

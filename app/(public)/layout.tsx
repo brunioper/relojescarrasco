@@ -102,6 +102,32 @@ export default async function PublicLayout({ children }: { children: React.React
             )}
           </nav>
 
+          {/* En el celular, el contacto queda a un toque (no escondido en el menú). */}
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            {instagramUsername ? (
+              <a
+                href={instagramDmUrl(instagramUsername)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+              >
+                <Instagram className="h-4 w-4" aria-hidden="true" />
+                Escribinos
+              </a>
+            ) : (
+              settings.whatsappNumber && (
+                <a
+                  href={`https://wa.me/${settings.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )
+            )}
+          </div>
           <MobileNav
             links={[...NAV_LINKS]}
             whatsappNumber={settings.whatsappNumber}

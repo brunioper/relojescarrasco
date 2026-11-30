@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
+import { Check, Eye, Minus, ShieldCheck } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -25,16 +25,9 @@ import { CURRENCY_DISCLAIMER, formatUsd } from "@/lib/formatting/currency";
 import { buildInquiryMessage, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { siteUrl } from "@/lib/site";
 import { productImageUrl } from "@/lib/storage";
+import { MOVEMENT_LABELS, fallbackDescription, productHighlights } from "@/lib/product-highlights";
 
 export const revalidate = 120;
-
-const MOVEMENT_LABELS: Record<string, string> = {
-  automatico: "Automático",
-  manual: "Manual (cuerda)",
-  cuarzo: "Cuarzo",
-  solar: "Solar",
-  otro: "Otro",
-};
 
 type Params = Promise<{ slug: string }>;
 
@@ -46,7 +39,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const title = [product.name, product.reference_number ? `ref. ${product.reference_number}` : null]
     .filter(Boolean)
     .join(" ");
-  const summary = product.public_description.replace(/\s+/g, " ").trim().slice(0, 130);
+  const summary = (product.public_description.trim() || (product.category === "reloj" ? fallbackDescription(product) : ""))
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 130);
   const description = `${product.name} en venta en Montevideo: ${formatUsd(product.price_usd)}.${
     summary ? ` ${summary}` : ""
   }`;
@@ -173,6 +169,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       ? "Reservado"
       : "Disponible";
   const looksNew = isNew || /\b(nuevo|nueva|sin uso)\b/i.test(product.condition);
+  const highlights = isAccessory ? [] : productHighlights(product);
+  // Sin texto propio, una descripción hecha solo con los datos cargados.
+  const description = product.public_description.trim() || (isAccessory ? "" : fallbackDescription(product));
+
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -182,7 +182,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     brand: { "@type": "Brand", name: product.brand },
     ...(product.model ? { model: product.model } : {}),
     ...(product.reference_number ? { mpn: product.reference_number } : {}),
-    ...(product.public_description ? { description: product.public_description } : {}),
+    ...(description ? { description } : {}),
     ...(galleryImages.length > 0 ? { image: galleryImages.map((img) => img.url) } : {}),
     offers: {
       "@type": "Offer",
@@ -262,6 +262,18 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             </p>
             <h1 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">{product.name}</h1>
             {subtitle && <p className="mt-2 text-base text-muted-foreground">{subtitle}</p>}
+            {highlights.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lo principal">
+                {highlights.map((item) => (
+                  <li
+                    key={item}
+                    className={`rounded-full border px-3 py-1 text-sm ${item.startsWith("Vintage") || item === "Caja y papeles" ? "border-gold/60 bg-gold-soft/40 text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div className="mt-6">
               <CataloguePrice
@@ -315,6 +327,16 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   product={tracked}
                 />
               )}
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <Eye className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Lo ves en persona antes de decidir, sin compromiso.
+                </li>
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Autenticidad verificada y garantía por escrito.
+                </li>
+              </ul>
               <p className="text-sm text-muted-foreground">
                 Te atendemos personalmente.{" "}
                 <Link href="/contacto" className="underline underline-offset-4 hover:text-foreground">
@@ -381,16 +403,16 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       </div>
 
       <div className="mt-14 grid gap-12 border-t pt-12 lg:grid-cols-12 lg:gap-14">
-        {product.public_description && (
+        {description && (
           <section className="lg:col-span-7">
             <h2 className="font-serif text-2xl">Descripción</h2>
             <p className="mt-4 max-w-prose whitespace-pre-line text-base leading-relaxed text-muted-foreground">
-              {product.public_description}
+              {description}
             </p>
           </section>
         )}
 
-        <section className={product.public_description ? "lg:col-span-5" : "lg:col-span-7"}>
+        <section className={description ? "lg:col-span-5" : "lg:col-span-7"}>
           <h2 className="font-serif text-2xl">Especificaciones</h2>
           <dl className="mt-4">
             {specs
