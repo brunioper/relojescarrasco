@@ -9,7 +9,8 @@ test.describe("catálogo público", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Relojes originales");
     await expect(page.getByRole("heading", { name: "Disponibles ahora" })).toBeVisible();
-    await expect(page.locator('main a[href^="/catalogo/"]').first()).toBeVisible();
+    // En el celular el destacado del encabezado se oculta: cuenta el primero visible.
+    await expect(page.locator('main a[href^="/catalogo/"]:visible').first()).toBeVisible();
 
     await page.getByRole("link", { name: /Ver (el catálogo|los \d+ relojes)/ }).first().click();
     await expect(page).toHaveURL(/\/catalogo$/);
@@ -70,7 +71,7 @@ test.describe("catálogo público", () => {
     expect(href).toContain(encodeURIComponent("Rolex Datejust 36"));
     expect(href).toContain(encodeURIComponent("/catalogo/rolex-datejust-36-16233"));
     // Bloque de confianza
-    await expect(page.getByText("Autenticidad verificada", { exact: true })).toBeVisible();
+    await expect(page.getByText("Autenticidad verificada y garantía por escrito.")).toBeVisible();
     // Especificaciones técnicas
     await expect(page.getByText("Automático").first()).toBeVisible();
   });

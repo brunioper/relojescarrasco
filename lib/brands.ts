@@ -183,8 +183,6 @@ const WORD_FIXES: Record<string, string> = {
   oceano: "océano",
 };
 
-/** Palabras que quedan en minúscula dentro de un título. */
-const CONNECTORS = new Set(["de", "del", "la", "el", "los", "las", "y", "e", "con", "sin", "en", "para", "por", "a", "al", "o", "u", "mm", "cm", "ref."]);
 
 function matchCase(source: string, replacement: string): string {
   if (source === source.toUpperCase() && source.length > 1) return replacement.toUpperCase();
@@ -218,15 +216,13 @@ export function displayName(name: string, brand?: string | null): string {
     return fixed && fixed !== word.toLowerCase() ? matchCase(word, fixed) : word;
   });
 
-  // Palabras cargadas en minúscula ("Breitling cadette") y referencias ("wk2116").
-  result = result.replace(/[\p{L}\p{N}.-]+/gu, (word, offset: number) => {
-    if (/\p{L}/u.test(word) && /\p{N}/u.test(word) && word === word.toLowerCase() && !/^\d+(mm|m)$/.test(word)) {
-      return word.toUpperCase();
-    }
-    if (word === word.toLowerCase() && /^\p{L}/u.test(word) && (offset === 0 || !CONNECTORS.has(word))) {
-      return word[0]!.toUpperCase() + word.slice(1);
-    }
-    return word;
-  });
-  return result;
+  // Referencias cargadas en minúscula ("wk2116" → "WK2116"). El resto del
+  // título se respeta: en castellano no se pone mayúscula a cada palabra
+  // ("Correa de cuero clásica"), solo a la primera.
+  result = result.replace(/[\p{L}\p{N}.-]+/gu, (word) =>
+    /\p{L}/u.test(word) && /\p{N}/u.test(word) && word === word.toLowerCase() && !/^\d+(mm|m)$/.test(word)
+      ? word.toUpperCase()
+      : word
+  );
+  return result.charAt(0).toUpperCase() + result.slice(1);
 }
