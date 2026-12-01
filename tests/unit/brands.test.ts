@@ -52,17 +52,19 @@ describe("títulos", () => {
   it("agrega tildes frecuentes respetando mayúsculas", () => {
     expect(displayName("Omega Seamaster Day Date Automatico", "Omega")).toBe("Omega Seamaster Day Date Automático");
     expect(displayName("OMEGA AUTOMATICO", "Omega")).toBe("OMEGA AUTOMÁTICO");
-    expect(displayName("cronografo de acero")).toBe("Cronógrafo de Acero");
+    expect(displayName("cronografo de acero")).toBe("Cronógrafo de acero");
   });
 
   it("quita «(copia)» de productos duplicados", () => {
     expect(displayName("Omega Seamaster (copia)", "Omega")).toBe("Omega Seamaster");
   });
 
-  it("capitaliza palabras en minúscula y pone en mayúscula las referencias", () => {
-    expect(displayName("Breitling cadette", "breitling")).toBe("Breitling Cadette");
+  it("respeta el título (castellano: solo la primera en mayúscula) y pone en mayúscula las referencias", () => {
+    expect(displayName("Breitling cadette", "breitling")).toBe("Breitling cadette");
     expect(displayName("Tag Heur wk2116", "tag heur")).toBe("TAG Heuer WK2116");
-    expect(displayName("seiko 5 de acero con caja", "seiko")).toBe("Seiko 5 de Acero con Caja");
+    expect(displayName("seiko 5 de acero con caja", "seiko")).toBe("Seiko 5 de acero con caja");
+    expect(displayName("Correa de cuero clásica")).toBe("Correa de cuero clásica");
+    expect(displayName("Longines historia 1733", "Longines")).toBe("Longines historia 1733");
     expect(displayName("Reloj de 36mm", "Omega")).toBe("Reloj de 36mm");
   });
 
