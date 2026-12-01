@@ -35,6 +35,10 @@ Esfuerzo: bajo (horas), medio (días), alto (semanas). Costo: todo US$ 0 salvo q
 | Autenticidad, garantía y "lo ves en persona" arriba de todo (antes estaban al final) | Es lo que frena a quien compra un reloj usado por internet |
 | Ficha: botón "Quiero este reloj" grande, descripción antes de la tabla técnica y barra fija "Lo quiero" con el precio | El paso a escribir queda siempre a un toque |
 | Catálogo más compacto en el celular | Los relojes aparecen sin tener que bajar |
+| Reseñas de clientes (Panel → Reseñas): portada, ficha y promedio en la portada desde 3 reseñas | Es lo que más tranquiliza a quien compra un reloj usado; idea tomada de Bob's Watches |
+| "Vendidos recientemente" en la portada | Prueba de que el negocio vende de verdad |
+| "En la muñeca": orientación según el diámetro | Responde la duda de tamaño antes de escribir |
+| "Comprá con tranquilidad" en cada ficha (originalidad, verlo antes, garantía) | Las dudas de compra se responden al lado del botón |
 
 ## Próximas, por prioridad
 

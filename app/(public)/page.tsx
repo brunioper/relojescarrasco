@@ -12,10 +12,14 @@ import {
 } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
+import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
+import { formatRating, reviewsSummary } from "@/lib/reviews";
+import { getPublicReviews } from "@/services/reviews";
 import {
   fetchCatalogueFacets,
   fetchFeaturedProducts,
   fetchLatestProducts,
+  fetchSoldProducts,
 } from "@/services/catalogue";
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
@@ -57,12 +61,14 @@ const LIGHT_BUTTON =
   "inline-flex h-13 items-center justify-center gap-2 rounded-sm bg-background px-7 text-base font-medium text-foreground transition-colors hover:bg-gold-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
 
 export default async function HomePage() {
-  const [settings, rate, facets, featured, latest] = await Promise.all([
+  const [settings, rate, facets, featured, latest, reviews, sold] = await Promise.all([
     getPublicSettings(),
     getCatalogueRate(),
     fetchCatalogueFacets(),
     fetchFeaturedProducts(1),
     fetchLatestProducts(9),
+    getPublicReviews(),
+    fetchSoldProducts(6),
   ]);
 
   const watches = latest.filter((p) => p.category === "reloj");
@@ -77,6 +83,7 @@ export default async function HomePage() {
 
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
   const heroHighlights = hero ? productHighlights(hero).slice(0, 3) : [];
+  const rating = reviewsSummary(reviews.items);
   const seeAll = facets.watchCount > 1 ? `Ver los ${facets.watchCount} relojes` : "Ver el catálogo";
 
   return (
@@ -111,6 +118,16 @@ export default async function HomePage() {
                 ¿Querés vender el tuyo?
               </Link>
             </div>
+            {rating.average !== null && (
+              <a
+                href="#resenas"
+                className="rise rise-3 mt-6 inline-flex items-center gap-2 text-sm text-primary-foreground/90 underline-offset-4 hover:underline sm:mt-8"
+              >
+                <ReviewStars rating={rating.average} className="text-gold-soft" />
+                <span className="font-medium">{formatRating(rating.average)}</span>
+                <span className="text-primary-foreground/70">· {rating.count} reseñas de clientes</span>
+              </a>
+            )}
             <ul className="rise rise-3 mt-6 grid gap-2 text-sm text-primary-foreground/85 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6">
               {PROMISES.map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-center gap-2">
@@ -219,6 +236,52 @@ export default async function HomePage() {
               {seeAll}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
+          </div>
+        </section>
+      )}
+
+      <ReviewsSection data={reviews} className="border-t bg-secondary/40" />
+
+      {sold.length >= 3 && (
+        <section aria-labelledby="vendidos-titulo" className="border-t">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h2 id="vendidos-titulo" className="font-serif text-2xl md:text-3xl">
+                  Vendidos recientemente
+                </h2>
+                <p className="mt-2 max-w-xl text-base text-muted-foreground">
+                  Algunas piezas que ya encontraron dueño. Si buscás algo parecido, escribinos y lo buscamos.
+                </p>
+              </div>
+            </div>
+            <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6 md:gap-5">
+              {sold.map((item) => {
+                const url = productImageUrl(item.cover_image_path);
+                return (
+                  <li key={item.id}>
+                    <div className="relative aspect-square overflow-hidden rounded-sm bg-muted">
+                      {url && (
+                        <Image
+                          src={url}
+                          alt={`${item.name} (vendido)`}
+                          fill
+                          loading="lazy"
+                          sizes="(max-width: 640px) 33vw, 16vw"
+                          className="object-cover grayscale-[40%]"
+                        />
+                      )}
+                      <span className="absolute left-1.5 top-1.5 rounded-sm bg-background/95 px-1.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider">
+                        Vendido
+                      </span>
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-muted-foreground sm:text-sm">
+                      {item.name}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </section>
       )}
