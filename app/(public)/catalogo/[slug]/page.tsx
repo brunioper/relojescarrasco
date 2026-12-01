@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Eye, Minus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, Eye, Minus, ShieldCheck } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -231,7 +231,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       <JsonLd data={breadcrumbJsonLd} />
       <ProductViewTracker product={tracked} />
 
-      <nav className="mb-6 text-sm text-muted-foreground" aria-label="Miga de pan">
+      <Link
+        href="/catalogo"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Catálogo
+      </Link>
+      <nav className="mb-6 hidden text-sm text-muted-foreground lg:block" aria-label="Miga de pan">
         <Link href="/catalogo" className="underline-offset-4 hover:text-foreground hover:underline">
           Catálogo
         </Link>
@@ -250,7 +257,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         <span className="text-foreground">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 lg:col-span-7">
           <ProductGallery images={galleryImages} productName={product.name} />
         </div>
@@ -275,13 +282,13 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               </ul>
             )}
 
-            <div className="mt-6">
+            <div className="mt-5">
               <CataloguePrice
                 priceUsd={product.price_usd}
                 catalogueRate={settings.showUyuConversion ? rate : null}
                 size="lg"
               />
-              <p className="mt-2 flex items-center gap-2 text-base">
+              <p className="mt-1.5 flex items-center gap-2 text-base">
                 <span
                   className={`inline-block h-2.5 w-2.5 rounded-full ${
                     availability === "Reservado" ? "bg-amber-500" : "bg-emerald-600"
@@ -312,12 +319,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               </div>
             )}
 
-            <div className="mt-7 flex flex-col gap-3">
+            <div className="mt-6 flex flex-col gap-3">
               {showInquiry && variants.length === 0 && instagramUsername && (
                 <InstagramInquiryButton
                   username={instagramUsername}
                   message={inquiryMessage}
                   product={tracked}
+                  label={isAccessory ? "Consultar por Instagram" : "Quiero este reloj"}
+                  className="min-h-14 text-lg"
                 />
               )}
               {showInquiry && variants.length === 0 && settings.whatsappNumber && (
@@ -338,17 +347,29 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                 </li>
               </ul>
               <p className="text-sm text-muted-foreground">
-                Te atendemos personalmente.{" "}
+                {instagramUsername
+                  ? "Te respondemos personalmente por Instagram."
+                  : "Te atendemos personalmente."}{" "}
                 <Link href="/contacto" className="underline underline-offset-4 hover:text-foreground">
                   Otras formas de contacto
                 </Link>
               </p>
             </div>
 
+            {/* En el celular la descripción va antes que el resto (en compu, abajo). */}
+            {description && (
+              <section className="mt-8 border-t pt-6 lg:hidden">
+                <h2 className="font-serif text-2xl">Descripción</h2>
+                <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </section>
+            )}
+
             {!isAccessory && (
               <div className="mt-8 border-t pt-6">
                 <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  Qué incluye
+                  Estado y qué incluye
                 </h2>
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Fact
@@ -396,15 +417,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             <TrustPoints
               variant="stack"
               kind={isAccessory ? "accesorio" : "reloj"}
-              className="mt-8 border-t pt-6"
+              className="mt-8 hidden border-t pt-6 lg:block"
             />
           </div>
         </div>
       </div>
 
-      <div className="mt-14 grid gap-12 border-t pt-12 lg:grid-cols-12 lg:gap-14">
+      <div className="mt-10 grid gap-12 border-t pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-14 lg:pt-12">
         {description && (
-          <section className="lg:col-span-7">
+          <section className="hidden lg:col-span-7 lg:block">
             <h2 className="font-serif text-2xl">Descripción</h2>
             <p className="mt-4 max-w-prose whitespace-pre-line text-base leading-relaxed text-muted-foreground">
               {description}
@@ -478,20 +499,30 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       )}
 
       {/* Barra fija en el celular: el botón de consulta siempre a mano. */}
-      {showInquiry && variants.length === 0 && instagramUsername && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      {showInquiry && variants.length === 0 && (instagramUsername || settings.whatsappNumber) && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-xl items-center gap-4">
             <div className="min-w-0 shrink-0">
-              <p className="text-xs text-muted-foreground">Precio</p>
+              <p className="max-w-[9rem] truncate text-xs text-muted-foreground">{product.name}</p>
               <p className="text-lg font-semibold leading-tight">{formatUsd(product.price_usd)}</p>
             </div>
-            <InstagramInquiryButton
-              username={instagramUsername}
-              message={inquiryMessage}
-              product={tracked}
-              label="Consultar"
-              className="flex-1"
-            />
+            {instagramUsername ? (
+              <InstagramInquiryButton
+                username={instagramUsername}
+                message={inquiryMessage}
+                product={tracked}
+                label={isAccessory ? "Consultar" : "Lo quiero"}
+                className="flex-1"
+              />
+            ) : (
+              <WhatsAppInquiryButton
+                phoneNumber={settings.whatsappNumber!}
+                message={inquiryMessage}
+                product={tracked}
+                label={isAccessory ? "Consultar" : "Lo quiero"}
+                className="flex-1 border-0 bg-primary text-primary-foreground hover:bg-primary/90"
+              />
+            )}
           </div>
         </div>
       )}

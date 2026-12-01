@@ -31,6 +31,10 @@ Esfuerzo: bajo (horas), medio (días), alto (semanas). Costo: todo US$ 0 salvo q
 | En el celular: el reloj destacado primero y el botón "Escribinos" siempre arriba | El tráfico de Instagram llega por celular y quiere ver el reloj y escribir |
 | "Ver los 13 relojes" en la portada | Un número concreto invita más que "Ver el catálogo" |
 | Panel → Revisar fichas, con corrección de un clic | Encontrar y arreglar lo que resta confianza sin buscar ficha por ficha |
+| Portada tipo tienda: relojes disponibles en la primera pantalla del celular, marcas como botones | Quien llega de Instagram quiere ver relojes, no leer |
+| Autenticidad, garantía y "lo ves en persona" arriba de todo (antes estaban al final) | Es lo que frena a quien compra un reloj usado por internet |
+| Ficha: botón "Quiero este reloj" grande, descripción antes de la tabla técnica y barra fija "Lo quiero" con el precio | El paso a escribir queda siempre a un toque |
+| Catálogo más compacto en el celular | Los relojes aparecen sin tener que bajar |
 
 ## Próximas, por prioridad
 

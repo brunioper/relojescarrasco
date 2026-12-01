@@ -140,7 +140,7 @@ export function CatalogueFilters({
   };
 
   return (
-    <div className="mb-10">
+    <div className="mb-6 md:mb-10">
       {showCategoryTabs && (
         <div className="mb-6 flex gap-6 border-b" role="tablist" aria-label="Tipo de producto">
           {(

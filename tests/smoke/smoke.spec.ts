@@ -53,7 +53,7 @@ test("portada → catálogo con productos y precios", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator('main a[href^="/catalogo/"]').first()).toBeVisible();
 
-  await page.getByRole("link", { name: "Ver el catálogo" }).click();
+  await page.getByRole("link", { name: /Ver (el catálogo|los \d+ relojes)/ }).first().click();
   await expect(page).toHaveURL(/\/catalogo$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
