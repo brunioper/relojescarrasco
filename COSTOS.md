@@ -20,7 +20,7 @@ Regla: primero lo que ya se paga, después lo gratis. Nada pago se activa sin fi
 
 | Servicio | Para qué | Plan | Costo estimado |
 | --- | --- | --- | --- |
-| API de Claude | Completar fichas desde fotos, leer historias y publicaciones de Instagram y escribir guiones de reels | Pago por uso, con tope | **US$ 1 a 5/mes** (tope por defecto US$ 5, se cambia en Configuración) |
+| API de Claude | Completar fichas desde fotos, leer historias y publicaciones de Instagram y escribir guiones de reels | Pago por uso, con tope | **US$ 1 a 5/mes** (tope por defecto US$ 5, se cambia en Configuración → Inteligencia artificial) |
 | Mercado Pago | Cobro online de correas | Sin mensualidad | Solo comisión por venta (aprox. 5 a 7 % + IVA según plazo de acreditación; confirmar tarifa vigente al activar) |
 | APIs de Instagram / Meta | Publicaciones, DMs, Pixel | Gratis | US$ 0 |
 | **Total previsto** | | | **US$ 1 a 5/mes + comisiones por venta** |
@@ -41,7 +41,7 @@ centavos de dólar.
 El tope mensual (US$ 5 por defecto) corta antes: al llegar, la IA se pausa hasta el mes
 siguiente y lo de Instagram queda guardado esperando. Se cambia en Configuración. Si se quiere
 gastar menos, se puede pasar a un modelo más económico (Claude Haiku, unas 5 veces más barato)
-con la variable `ANTHROPIC_MODEL=claude-haiku-4-5`, a costa de algo de precisión.
+en Configuración → Inteligencia artificial → Modelo → Haiku, a costa de algo de precisión.
 
 Alternativa gratuita evaluada: modelos con plan gratis (por ejemplo Gemini Flash) sirven para
 tareas simples, pero sus planes gratuitos pueden usar los datos para entrenar y tienen límites

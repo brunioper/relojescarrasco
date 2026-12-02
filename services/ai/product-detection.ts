@@ -1,19 +1,19 @@
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import {
-  DEFAULT_AI_MODEL,
   aiSuggestionSchema,
   estimateCostUsd,
   type AiSuggestion,
 } from "@/lib/ai/product-suggestion";
+import { AiNotConfiguredError, Anthropic, createAiClient } from "@/services/ai/client";
 
 /**
  * Detección de producto desde fotos con la API de Claude (visión).
  *
- * Corre SOLO en el servidor: la API key (ANTHROPIC_API_KEY) nunca llega
- * al navegador. El modelo se puede cambiar con ANTHROPIC_MODEL.
+ * Corre SOLO en el servidor: la API key nunca llega al navegador. La clave
+ * y el modelo se eligen en Configuración → Inteligencia artificial (ver
+ * services/ai/client.ts).
  */
 
 export type DetectionImage =
@@ -39,30 +39,12 @@ Descripción ("description"): 2 a 4 oraciones en español rioplatense neutro, to
 
 "uncertain": lista breve, en español, de lo que no pudiste confirmar y conviene que una persona revise.`;
 
-export class AiNotConfiguredError extends Error {
-  constructor() {
-    super("ANTHROPIC_API_KEY no configurada");
-    this.name = "AiNotConfiguredError";
-  }
-}
-
-export function aiModel(): string {
-  return process.env.ANTHROPIC_MODEL?.trim() || DEFAULT_AI_MODEL;
-}
-
-export function aiConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
-}
-
 export async function detectProductFromImages(input: {
   images: DetectionImage[];
   category: "reloj" | "accesorio";
   hint?: string | null;
 }): Promise<{ suggestion: AiSuggestion; costUsd: number; model: string }> {
-  if (!aiConfigured()) throw new AiNotConfiguredError();
-
-  const client = new Anthropic();
-  const model = aiModel();
+  const { client, model } = await createAiClient();
 
   const imageBlocks: Anthropic.ImageBlockParam[] = input.images.map((image) =>
     image.kind === "url"
@@ -98,4 +80,4 @@ export async function detectProductFromImages(input: {
   };
 }
 
-export { Anthropic };
+export { AiNotConfiguredError, Anthropic };

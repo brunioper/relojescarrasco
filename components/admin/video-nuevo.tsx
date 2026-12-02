@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Clapperboard, Loader2 } from "lucide-react";
@@ -108,9 +109,17 @@ export function VideoNuevo({
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Subí el video del reloj (vertical, de 6 a {MAX_VIDEO_SECONDS} segundos, hasta 50 MB).{" "}
-            {aiEnabled
-              ? "La IA lo mira y te escribe el guion para que lo grabes con tu voz."
-              : "Escribí el guion a mano: la IA todavía no está activada."}{" "}
+            {aiEnabled ? (
+              "La IA lo mira y te escribe el guion para que lo grabes con tu voz."
+            ) : (
+              <>
+                Escribí el guion a mano: la IA todavía no está conectada (
+                <Link href="/admin/configuracion#ia" className="text-primary underline-offset-4 hover:underline">
+                  conectarla
+                </Link>
+                ).
+              </>
+            )}{" "}
             Los archivos se guardan {KEEP_FILES_DAYS} días; el guion queda siempre.
           </p>
         </div>

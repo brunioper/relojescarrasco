@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { ImagePlus, Loader2, Sparkles, X } from "lucide-react";
 import type { ProductInput } from "@/lib/validation/schemas";
@@ -192,8 +193,11 @@ export function AiAssist({
 
       {!enabled ? (
         <p className="mt-4 rounded-md border border-dashed bg-background/60 px-4 py-3 text-sm text-muted-foreground">
-          Todavía no está activada: falta cargar la clave de la API (paso 4 de BLOQUEOS.md).
-          Mientras tanto, la ficha se carga a mano como siempre.
+          Todavía no está conectada.{" "}
+          <Link href="/admin/configuracion#ia" className="font-medium text-primary underline-offset-4 hover:underline">
+            Conectala en Configuración
+          </Link>{" "}
+          (son 3 pasos). Mientras tanto, la ficha se carga a mano como siempre.
         </p>
       ) : (
         <div className="mt-5 space-y-4">

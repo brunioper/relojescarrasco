@@ -3,9 +3,12 @@ import { createClient } from "@/lib/supabase/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { UsersManager } from "@/components/admin/users-manager";
+import { AiConnectionCard } from "@/components/admin/ai-connection";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getAiStatus } from "@/services/ai/client";
+import { readAiBudget } from "@/services/ai/budget";
 import type { Json } from "@/types/supabase";
 import type { SettingsInput } from "@/lib/validation/schemas";
-import { DEFAULT_MONTHLY_BUDGET_USD } from "@/lib/ai/product-suggestion";
 
 export const metadata = { title: "Configuración" };
 export const dynamic = "force-dynamic";
@@ -23,9 +26,13 @@ export default async function SettingsPage() {
   const ctx = await requireAdminPage();
   const supabase = await createClient();
 
-  const [{ data: settings }, { data: profiles }] = await Promise.all([
+  // La conexión de la IA se lee con el cliente de servidor, ya verificado que es administrador.
+  const admin = createAdminClient();
+  const [{ data: settings }, { data: profiles }, aiStatus, aiBudget] = await Promise.all([
     supabase.from("application_settings").select("key, value"),
     supabase.from("profiles").select("id, full_name, role, is_active").order("created_at"),
+    getAiStatus(admin),
+    readAiBudget(admin),
   ]);
 
   const map = new Map<string, Json>((settings ?? []).map((row) => [row.key, row.value]));
@@ -46,7 +53,6 @@ export default async function SettingsPage() {
     show_reserved_products: Boolean(readValue(map, "show_reserved_products", false)),
     show_uyu_conversion: Boolean(readValue(map, "show_uyu_conversion", true)),
     exchange_rate_warning_days: Number(readValue(map, "exchange_rate_warning_days", 7)),
-    ai_monthly_budget_usd: Number(readValue(map, "ai_monthly_budget_usd", DEFAULT_MONTHLY_BUDGET_USD)),
     catalogue_rate_mode: "latest",
     catalogue_rate_value: null,
   };
@@ -56,9 +62,11 @@ export default async function SettingsPage() {
       <div>
         <h1 className="font-serif text-2xl">Configuración</h1>
         <p className="text-sm text-muted-foreground">
-          Datos del negocio, catálogo público y usuarios del panel.
+          Inteligencia artificial, datos del negocio, catálogo público y usuarios del panel.
         </p>
       </div>
+
+      <AiConnectionCard status={aiStatus} usage={aiBudget.usage} budget={aiBudget.budget} />
 
       <SettingsForm defaults={defaults} />
 

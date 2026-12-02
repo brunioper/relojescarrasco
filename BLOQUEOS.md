@@ -119,21 +119,29 @@ Opcional, para que el smoke test automático también revise la versión de prue
 Protection → "Protection Bypass for Automation" → Add Secret → copiá el valor y guardalo en
 GitHub como secreto `VERCEL_AUTOMATION_BYPASS_SECRET`.
 
-## 4. Carga de productos con IA (Etapa 3)
+## 4. Conectar la IA (Etapas 3, 6 y 9) — 5 minutos, sin tocar Vercel
 
 HACÉ ESTO:
 
 1. <https://console.anthropic.com> → creá la cuenta (es aparte de tu suscripción de Claude,
-   que no incluye API) → Billing → cargá **US$ 5** (alcanza para meses).
-2. Billing → Limits → poné un límite mensual de US$ 5.
-3. API Keys → Create Key → nombre `relojes-carrasco` → copiá la clave.
-4. Vercel → tu proyecto → Settings → Environment Variables → Add: nombre
-   `ANTHROPIC_API_KEY`, valor: la clave, entorno **Production**. Marcala como "Sensitive".
-5. Vercel → Deployments → en el último → menú ⋯ → **Redeploy** (para que tome la clave).
+   que no incluye API) → Billing → cargá **US$ 5** (alcanza para meses) → Limits → poné un
+   límite mensual de US$ 5.
+2. API Keys → **Create Key** → nombre `relojes-carrasco` → copiá la clave.
+3. Panel del sitio → **Configuración** → **Inteligencia artificial** → pegá la clave → **Probar
+   y conectar**. Tiene que decir "Conectada".
 
-Con eso, en "Nuevo reloj" y en la ficha de cada producto se activa el bloque "Completar la
-ficha con las fotos". El sitio tiene además su propio tope de US$ 5 por mes: si se alcanza,
-la IA se pausa hasta el mes siguiente y la carga a mano sigue funcionando.
+La clave se prueba antes de guardarse (si falta saldo o está mal copiada, te lo dice en
+palabras simples), se guarda cifrada y nunca se vuelve a mostrar completa. En la misma tarjeta
+elegís el modelo (Opus, Sonnet o Haiku), cambiás el tope de gasto del mes y ves cuánto se usó.
+No hace falta redeployar.
+
+Con eso se activan "Completar la ficha con las fotos" (Nuevo reloj y ficha de cada producto),
+la lectura de historias de Instagram y los guiones de reels. El sitio tiene además su propio
+tope de US$ 5 por mes: si se alcanza, la IA se pausa hasta el mes siguiente y la carga a mano
+sigue funcionando.
+
+(La forma vieja, la variable `ANTHROPIC_API_KEY` en Vercel, sigue funcionando como respaldo: si
+hay una clave en el panel, manda la del panel.)
 
 Costo estimado: menos de US$ 1 por mes con el volumen actual (ver [COSTOS.md](COSTOS.md)).
 
@@ -153,7 +161,7 @@ reloj) en cuanto exista esa variable.
 
 Con esto, cada historia o publicación nueva de @relojes_carrasco con un reloj o una correa se
 convierte sola en un producto del catálogo (cómo decide: [docs/INSTAGRAM.md](docs/INSTAGRAM.md)).
-Necesita la IA activada (punto 4) y las Etapas 2 y 3 aplicadas.
+Necesita la IA conectada (punto 4) y las Etapas 2 y 3 aplicadas.
 
 HACÉ ESTO:
 

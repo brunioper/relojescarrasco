@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireStaffPage } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/formatting/date";
-import { aiConfigured } from "@/services/ai/product-detection";
+import { isAiConnected } from "@/services/ai/client";
 import { VideoNuevo } from "@/components/admin/video-nuevo";
 import { Badge } from "@/components/ui/badge";
 import type { VideoProjectStatus } from "@/types/supabase";
@@ -60,7 +60,7 @@ export default async function VideosPage() {
         </p>
       </div>
 
-      {isAdmin && <VideoNuevo products={products ?? []} aiEnabled={aiConfigured()} />}
+      {isAdmin && <VideoNuevo products={products ?? []} aiEnabled={await isAiConnected()} />}
 
       <section className="space-y-3" aria-labelledby="videos-lista">
         <h2 id="videos-lista" className="text-base font-semibold">

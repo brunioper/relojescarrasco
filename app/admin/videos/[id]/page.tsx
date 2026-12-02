@@ -6,7 +6,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { slugify } from "@/lib/utils";
 import { reelScriptSchema } from "@/lib/video/script";
-import { aiConfigured } from "@/services/ai/product-detection";
+import { isAiConnected } from "@/services/ai/client";
 import { signedDownloadUrl } from "@/services/video/storage";
 import { VideoEstudio, type StudioReel } from "@/components/admin/video-estudio";
 
@@ -73,7 +73,7 @@ export default async function VideoPage({ params }: { params: Promise<{ id: stri
         videoUrl={videoUrl}
         voiceUrl={voiceUrl}
         reels={reels}
-        aiEnabled={aiConfigured()}
+        aiEnabled={await isAiConnected()}
         isAdmin={ctx.profile.role === "admin"}
       />
     </div>
