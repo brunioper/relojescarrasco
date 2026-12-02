@@ -208,11 +208,11 @@
    movimiento", todo queda quieto y visible) ────────────────────── */
 @keyframes hand-hour {
   from { transform: rotate(-60deg); }
-  to { transform: rotate(300deg); }
+  to { transform: rotate(-30deg); }
 }
 @keyframes hand-minute {
   from { transform: rotate(60deg); }
-  to { transform: rotate(780deg); }
+  to { transform: rotate(240deg); }
 }
 @keyframes gear-turn {
   from { transform: rotate(0deg); }
@@ -258,4 +258,31 @@
   .ticking {
     animation: none;
   }
+}
+
+/* Movimiento del encabezado: ruedas lentas y volante oscilando. */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes balance {
+  from { transform: rotate(-38deg); }
+  to { transform: rotate(38deg); }
+}
+.gear-cw-slow { animation: spin 120s linear infinite; }
+.gear-ccw { animation: spin 70s linear infinite reverse; }
+.gear-ccw-fast { animation: spin 46s linear infinite reverse; }
+.balance-wheel { animation: balance 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .gear-cw-slow,
+  .gear-ccw,
+  .gear-ccw-fast,
+  .balance-wheel { animation: none; }
+}
+
+/* Guilloché "Clous de Paris" (el grabado en pirámides de algunas esferas),
+   muy tenue, como fondo de secciones. */
+.guilloche {
+  background-image:
+    repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.045) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.045) 0 1px, transparent 1px 14px);
 }

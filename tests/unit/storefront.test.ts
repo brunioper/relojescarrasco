@@ -163,6 +163,9 @@ describe("mensaje de consulta por un producto", () => {
     expect(instagramUsernameFromUrl("https://ejemplo.com/relojes_carrasco")).toBeNull();
     expect(instagramUsernameFromUrl("")).toBeNull();
     expect(instagramDmUrl("relojes_carrasco")).toBe("https://ig.me/m/relojes_carrasco");
+    expect(instagramDmUrl("relojes_carrasco", "Hola, ¿sigue disponible?\nhttps://x.uy/catalogo/a")).toBe(
+      "https://ig.me/m/relojes_carrasco?text=Hola%2C%20%C2%BFsigue%20disponible%3F%0Ahttps%3A%2F%2Fx.uy%2Fcatalogo%2Fa"
+    );
   });
 });
 

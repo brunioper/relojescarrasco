@@ -58,7 +58,14 @@ export function instagramUsernameFromUrl(url: string): string | null {
   }
 }
 
-/** Link directo al chat (DM) de Instagram con la cuenta del negocio. */
-export function instagramDmUrl(username: string): string {
-  return `https://ig.me/m/${username}`;
+/**
+ * Link directo al chat (DM) de Instagram con la cuenta del negocio.
+ *
+ * Con `text`, se agrega ?text= para intentar dejar el mensaje escrito.
+ * Meta solo documenta el parámetro `ref` en ig.me; si la app ignora
+ * `text`, el botón de la ficha además copia el mensaje (respaldo).
+ */
+export function instagramDmUrl(username: string, text?: string | null): string {
+  const base = `https://ig.me/m/${username}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }

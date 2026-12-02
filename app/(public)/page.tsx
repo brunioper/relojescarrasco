@@ -5,7 +5,8 @@ import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from "lucide-react
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
-import { MinuteTrack, RegMarks } from "@/components/public/micro";
+import { RegMarks } from "@/components/public/micro";
+import { MovementBackdrop } from "@/components/public/movement";
 import { CountUp } from "@/components/public/count-up";
 import { LiveClock } from "@/components/public/live-clock";
 import { ScrollDial } from "@/components/public/scroll-dial";
@@ -14,7 +15,7 @@ import { formatRating, reviewsSummary } from "@/lib/reviews";
 import { getPublicReviews } from "@/services/reviews";
 import {
   fetchCatalogueFacets,
-  fetchFeaturedProducts,
+  fetchHeroProduct,
   fetchLatestProducts,
   fetchSoldCount,
   fetchSoldProducts,
@@ -54,11 +55,11 @@ function SectionLabel({ n, children }: { n: string; children: React.ReactNode })
 }
 
 export default async function HomePage() {
-  const [settings, rate, facets, featured, latest, reviews, sold, soldCount] = await Promise.all([
+  const [settings, rate, facets, hero, latest, reviews, sold, soldCount] = await Promise.all([
     getPublicSettings(),
     getCatalogueRate(),
     fetchCatalogueFacets(),
-    fetchFeaturedProducts(1),
+    fetchHeroProduct(),
     fetchLatestProducts(9),
     getPublicReviews(),
     fetchSoldProducts(6),
@@ -66,8 +67,6 @@ export default async function HomePage() {
   ]);
 
   const watches = latest.filter((p) => p.category === "reloj");
-  const hero =
-    featured.find((p) => p.cover_image_path) ?? watches.find((p) => p.cover_image_path) ?? null;
   const heroImage = hero ? productImageUrl(hero.cover_image_path) : null;
   // En el celular el destacado no se muestra arriba: va primero en la grilla.
   const available = [
@@ -84,7 +83,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Encabezado editorial ───────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="mx-auto max-w-7xl overflow-x-clip px-4 sm:px-6">
         <div className="rise flex items-center justify-between gap-4 whitespace-nowrap border-b py-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground sm:text-[0.7rem] sm:tracking-[0.2em]">
           <span className="inline-flex items-center gap-3">
             <span>
@@ -100,71 +99,49 @@ export default async function HomePage() {
           )}
         </div>
 
-        <div className="grid items-center gap-10 pb-8 pt-6 md:pb-16 md:pt-14 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-7">
-            <h1 className="rise rise-1 font-serif text-[2.55rem] leading-[0.98] sm:text-6xl lg:text-[3.9rem] xl:text-[4.3rem]">
-              Relojes originales,
-              <br />
-              <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
-            </h1>
-            <MinuteTrack className="rise rise-2 mt-9 hidden max-w-xl sm:block" />
+        {/* Celular primero: título → reloj destacado → botón (todo en la primera pantalla).
+            En compu: texto a la izquierda y el destacado a la derecha. */}
+        <div className="relative isolate grid gap-5 pb-8 pt-5 md:pb-16 md:pt-14 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0">
+          {/* Movimiento mecánico en gris claro, animado: se ve sin hacer scroll. */}
+          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-bottom-28 lg:left-[26%] lg:right-auto lg:top-auto lg:w-[44rem]" />
 
-            <div className="rise rise-2 mt-5 max-w-md md:mt-10">
-              <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
-                Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
-              </p>
-              <div className="mt-6 flex flex-col gap-4 sm:mt-7 sm:flex-row sm:items-center sm:gap-8">
-                <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
-                  {seeAll}
-                  <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
-                </Link>
-                <span className="hidden sm:inline-flex">
-                  <Link href="/vende-tu-reloj" className={`${TEXT_LINK} text-[0.95rem]`}>
-                    Vender tu reloj
-                  </Link>
-                </span>
-              </div>
-              {rating.average !== null && (
-                <a
-                  href="#resenas"
-                  className="mt-5 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline sm:mt-6"
-                >
-                  <ReviewStars rating={rating.average} />
-                  <span className="tabular font-medium">{formatRating(rating.average)}</span>
-                  <span className="text-muted-foreground">· {rating.count} reseñas de clientes</span>
-                </a>
-              )}
-            </div>
-          </div>
+          <h1 className="rise rise-1 relative font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:col-span-7 lg:row-start-1 lg:self-end lg:text-[3.9rem] xl:text-[4.3rem]">
+            Relojes originales,
+            <br />
+            <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
+          </h1>
 
           {hero && heroImage && (
             <Link
               href={`/catalogo/${hero.slug}`}
-              className="rise rise-3 group hidden focus-visible:outline-none lg:col-span-5 lg:block"
+              className="rise rise-2 group relative block focus-visible:outline-none lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center"
             >
               <div className="relative">
-              <RegMarks />
-              <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-                <div className="scroll-drift absolute inset-[-6%]">
-                <Image
-                  src={heroImage}
-                  alt={hero.cover_image_alt ?? hero.name}
-                  fill
-                  priority
-                  sizes="40vw"
-                  className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
-                />
+                <RegMarks offset="-10px" />
+                <div className="relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-[5/4] lg:aspect-[4/5]">
+                  <div className="scroll-drift absolute inset-[-6%]">
+                    <Image
+                      src={heroImage}
+                      alt={hero.cover_image_alt ?? hero.name}
+                      fill
+                      priority
+                      sizes="(max-width: 1024px) 92vw, 40vw"
+                      className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <span className="absolute left-2.5 top-2.5 bg-background/90 px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] backdrop-blur-sm lg:hidden">
+                    Fig. 01 — Destacado
+                  </span>
                 </div>
               </div>
-              </div>
-              <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
-                <div>
-                  <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
+              <div className="mt-2.5 flex items-start justify-between gap-4 border-t pt-2.5 lg:mt-3 lg:gap-6 lg:pt-3">
+                <div className="min-w-0">
+                  <p className="hidden font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground lg:block">
                     Fig. 01 — Destacado · {hero.brand}
                   </p>
-                  <p className="mt-1 font-serif text-2xl leading-tight">{hero.name}</p>
+                  <p className="truncate font-serif text-lg leading-tight lg:mt-1 lg:whitespace-normal lg:text-2xl">{hero.name}</p>
                   {heroHighlights.length > 0 && (
-                    <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
+                    <p className="mt-0.5 truncate font-mono text-[0.65rem] uppercase tracking-[0.08em] text-muted-foreground lg:mt-1 lg:text-[0.7rem]">
                       {heroHighlights.join(" · ")}
                     </p>
                   )}
@@ -173,6 +150,33 @@ export default async function HomePage() {
               </div>
             </Link>
           )}
+
+          <div className="rise rise-3 relative flex max-w-md flex-col lg:col-span-7 lg:row-start-2 lg:mt-10 lg:self-start">
+            <p className="order-2 mt-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base lg:order-none lg:mt-0 lg:text-lg">
+              Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
+            </p>
+            <div className="order-1 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:order-none lg:mt-7">
+              <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
+                {seeAll}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
+              </Link>
+              <span className="hidden sm:inline-flex">
+                <Link href="/vende-tu-reloj" className={`${TEXT_LINK} text-[0.95rem]`}>
+                  Vender tu reloj
+                </Link>
+              </span>
+            </div>
+            {rating.average !== null && (
+              <a
+                href="#resenas"
+                className="order-3 mt-4 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline lg:mt-6"
+              >
+                <ReviewStars rating={rating.average} />
+                <span className="tabular font-medium">{formatRating(rating.average)}</span>
+                <span className="text-muted-foreground">· {rating.count} reseñas de clientes</span>
+              </a>
+            )}
+          </div>
         </div>
       </section>
 
@@ -197,7 +201,11 @@ export default async function HomePage() {
 
       {/* ── Disponibles ────────────────────────────────────────────── */}
       {available.length > 0 && (
-        <section className="pb-16 pt-12 md:pb-28 md:pt-20">
+        <section className="relative isolate pb-16 pt-12 md:pb-28 md:pt-20">
+          <div
+            aria-hidden="true"
+            className="guilloche pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_12%,black_88%,transparent)]"
+          />
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <SectionLabel n="01">Colección</SectionLabel>
             <div className="mt-4 flex items-end justify-between gap-4">
@@ -252,38 +260,40 @@ export default async function HomePage() {
 
       {/* ── Volumen y originalidad: datos reales y esfera que gira con el scroll ── */}
       <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <ScrollDial className="absolute -right-40 top-1/2 hidden h-[44rem] w-[44rem] -translate-y-1/2 text-primary-foreground/[0.14] lg:block xl:-right-24" />
+        <ScrollDial className="absolute -right-44 top-40 h-[26rem] w-[26rem] text-primary-foreground/[0.09] sm:text-primary-foreground/[0.13] sm:-right-32 sm:top-24 sm:h-[34rem] sm:w-[34rem] lg:-right-40 lg:top-1/2 lg:h-[44rem] lg:w-[44rem] lg:-translate-y-1/2 xl:-right-24" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
             <span className="text-primary-foreground">(02)</span>
             <span className="ml-3">Cómo trabajamos</span>
           </p>
           <h2 className="reveal mt-8 max-w-5xl font-serif text-[2.6rem] leading-[1] md:text-6xl lg:text-[4.6rem]">
-            Vendemos muchos relojes.
+            Si no es bueno, no llega a la vidriera.
             <br />
-            <span className="text-primary-foreground/55">Todos, originales.</span>
+            <span className="text-primary-foreground/55">Y lo que llega, es original.</span>
           </h2>
 
-          <dl className="mt-14 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-10 border-t border-primary-foreground/15 pt-8 sm:grid-cols-3">
+          <dl className="mt-10 grid max-w-4xl grid-cols-3 gap-x-4 border-t border-primary-foreground/15 pt-6 sm:mt-14 sm:gap-x-6 sm:pt-8">
             {soldCount >= 10 && (
               <div>
-                <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Vendidos</dt>
-                <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Vendidos</dt>
+                <dd className="mt-2 font-serif text-[2.1rem] leading-none tabular sm:text-5xl md:text-6xl">
                   <CountUp value={soldCount} suffix="+" />
                 </dd>
               </div>
             )}
             {facets.watchCount > 0 && (
               <div>
-                <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Disponibles hoy</dt>
-                <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+                <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">
+                  Disponibles<span className="hidden sm:inline"> hoy</span>
+                </dt>
+                <dd className="mt-2 font-serif text-[2.1rem] leading-none tabular sm:text-5xl md:text-6xl">
                   <CountUp value={facets.watchCount} />
                 </dd>
               </div>
             )}
             <div>
-              <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Verificados</dt>
-              <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Verificados</dt>
+              <dd className="mt-2 font-serif text-[2.1rem] leading-none tabular sm:text-5xl md:text-6xl">
                 <CountUp value={100} suffix="%" />
               </dd>
             </div>

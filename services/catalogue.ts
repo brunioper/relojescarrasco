@@ -187,6 +187,28 @@ export async function fetchFeaturedProducts(limit = 4): Promise<CatalogueCard[]>
   return presentAll(data as CatalogueCard[]);
 }
 
+/**
+ * Reloj de la portada: el "Destacado" de mayor valor; si no hay ninguno
+ * marcado, el reloj disponible de mayor valor. Siempre con foto. Así la
+ * portada no depende de cuál fue el último que se subió.
+ */
+export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
+  const supabase = createAnonClient();
+  const base = () =>
+    supabase
+      .from("public_catalogue_products")
+      .select(SELECT_CARD_COLUMNS)
+      .eq("category", "reloj")
+      .eq("status", "disponible")
+      .not("cover_image_path", "is", null)
+      .order("price_usd", { ascending: false })
+      .limit(1);
+  const { data: featured } = await base().eq("is_featured", true);
+  if (featured && featured.length > 0) return presentAll(featured as CatalogueCard[])[0] ?? null;
+  const { data: top } = await base();
+  return top && top.length > 0 ? (presentAll(top as CatalogueCard[])[0] ?? null) : null;
+}
+
 export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
   const supabase = createAnonClient();
   const { data } = await supabase

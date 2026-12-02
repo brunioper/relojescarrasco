@@ -62,7 +62,10 @@ test.describe("catálogo público", () => {
     // Botón principal: "Quiero este reloj" abre el DM de Instagram de la cuenta
     const instagram = page.getByRole("link", { name: /Quiero este reloj/ });
     await expect(instagram).toBeVisible();
-    expect(await instagram.getAttribute("href")).toBe("https://ig.me/m/relojes_carrasco");
+    // Abre el DM con la consulta y el link de la ficha ya escritos (ig.me ?text=).
+    const igHref = (await instagram.getAttribute("href")) ?? "";
+    expect(igHref.startsWith("https://ig.me/m/relojes_carrasco?text=")).toBe(true);
+    expect(igHref).toContain(encodeURIComponent("/catalogo/rolex-datejust-36-16233"));
     // Botón de WhatsApp con mensaje del producto y link a la ficha
     const whatsapp = page.getByRole("link", { name: /Consultar por WhatsApp/ });
     await expect(whatsapp).toBeVisible();
