@@ -13,6 +13,7 @@ import { VariantInquiry } from "@/components/products/variant-inquiry";
 import { ProductGallery } from "@/components/public/product-gallery";
 import { TrustPoints } from "@/components/public/trust-points";
 import { JsonLd } from "@/components/public/json-ld";
+import { RegMarks } from "@/components/public/micro";
 import {
   fetchAccessories,
   fetchCompatibleAccessories,
@@ -269,7 +270,11 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
       <div className="grid gap-6 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 lg:col-span-7">
-          <ProductGallery images={galleryImages} productName={product.name} />
+          {/* Cruces de registro alrededor de la galería (micrografía). */}
+          <div className="relative">
+            <RegMarks offset="-10px" />
+            <ProductGallery images={galleryImages} productName={product.name} />
+          </div>
         </div>
 
         <div className="lg:col-span-5">
@@ -486,10 +491,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           <dl className="mt-4">
             {specs
               .filter(([, value]) => value)
-              .map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-6 border-b py-3 text-base">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="text-right font-medium">{value}</dd>
+              .map(([label, value], i) => (
+                <div key={label} className="flex items-baseline justify-between gap-6 border-b py-3 text-base">
+                  <dt className="flex items-baseline gap-3 text-muted-foreground">
+                    <span aria-hidden="true" className="tabular font-mono text-[0.65rem] text-muted-foreground/70">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    {label}
+                  </dt>
+                  <dd className="tabular text-right font-medium">{value}</dd>
                 </div>
               ))}
           </dl>
@@ -531,8 +541,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       )}
 
       {related.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-serif text-2xl md:text-3xl">También te puede interesar</h2>
+        <section className="relative isolate mt-20 py-2">
+          <div
+            aria-hidden="true"
+            className="guilloche pointer-events-none absolute -inset-x-[50vw] -inset-y-10 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_15%,black_85%,transparent)]"
+          />
+          <h2 className="font-serif text-3xl md:text-5xl">También te puede interesar</h2>
           <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-8">
             {related.map((rel) => (
               <ProductCard

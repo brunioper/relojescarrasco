@@ -6,6 +6,9 @@ import { cn } from "@/lib/utils";
  * Decorativo: aria-hidden. Con "reducir movimiento" queda quieto.
  */
 
+/** Redondeo fijo: el servidor y el navegador deben generar el mismo SVG. */
+const r2 = (n: number) => Math.round(n * 100) / 100;
+
 function gearPath(cx: number, cy: number, r: number, teeth: number, depth: number): string {
   const points: string[] = [];
   const step = (Math.PI * 2) / teeth;
@@ -50,10 +53,10 @@ function Wheel({
         return (
           <line
             key={i}
-            x1={cx + Math.cos(a) * r * 0.2}
-            y1={cy + Math.sin(a) * r * 0.2}
-            x2={cx + Math.cos(a) * r * 0.78}
-            y2={cy + Math.sin(a) * r * 0.78}
+            x1={r2(cx + Math.cos(a) * r * 0.2)}
+            y1={r2(cy + Math.sin(a) * r * 0.2)}
+            x2={r2(cx + Math.cos(a) * r * 0.78)}
+            y2={r2(cy + Math.sin(a) * r * 0.78)}
           />
         );
       })}
@@ -99,11 +102,11 @@ export function MovementBackdrop({ className }: { className?: string }) {
         <circle cx="560" cy="170" r="80" strokeWidth="0.5" />
         {[0, 1, 2].map((i) => {
           const a = (i * Math.PI * 2) / 3;
-          return <line key={i} x1="560" y1="170" x2={560 + Math.cos(a) * 80} y2={170 + Math.sin(a) * 80} />;
+          return <line key={i} x1="560" y1="170" x2={r2(560 + Math.cos(a) * 80)} y2={r2(170 + Math.sin(a) * 80)} />;
         })}
         {Array.from({ length: 12 }, (_, i) => {
           const a = (i * Math.PI * 2) / 12;
-          return <circle key={i} cx={560 + Math.cos(a) * 83} cy={170 + Math.sin(a) * 83} r="2.2" />;
+          return <circle key={i} cx={r2(560 + Math.cos(a) * 83)} cy={r2(170 + Math.sin(a) * 83)} r="2.2" />;
         })}
       </g>
       <polyline points={spiral.join(" ")} strokeWidth="0.6" />

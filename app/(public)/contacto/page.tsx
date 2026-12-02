@@ -16,10 +16,10 @@ export default async function ContactPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 md:pt-14">
-      <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">
+      <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
         Atención personal
       </p>
-      <h1 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">Contacto</h1>
+      <h1 className="mt-3 font-serif text-[2.6rem] leading-[1] md:text-7xl">Contacto</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
         La forma más rápida de contactarnos es por mensaje directo de Instagram. Respondemos consultas
         sobre relojes del catálogo, tasaciones y compras.

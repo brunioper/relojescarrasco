@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/public/json-ld";
 import { MetaPixel } from "@/components/public/meta-pixel";
 import { LogoMark } from "@/components/brand/logo-mark";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
+import { PageChrome } from "@/components/public/page-chrome";
 import { siteUrl } from "@/lib/site";
 
 const NAV_LINKS = [
@@ -138,7 +139,8 @@ export default async function PublicLayout({ children }: { children: React.React
         </div>
       </header>
 
-      <main id="contenido" className="flex-1">
+      <main id="contenido" className="relative isolate flex-1 overflow-x-clip">
+        <PageChrome instagramUsername={instagramUsername} />
         {children}
       </main>
 
@@ -237,7 +239,7 @@ export default async function PublicLayout({ children }: { children: React.React
         </div>
         {/* Logotipo tipográfico de ancho completo y línea de micrografía. */}
         <div className="mx-auto max-w-7xl overflow-hidden px-4 sm:px-6" aria-hidden="true">
-          <p className="whitespace-nowrap pb-[0.16em] font-serif text-[13vw] leading-[0.9] tracking-[-0.06em] text-primary-foreground/90 xl:text-[10.8rem]">
+          <p className="whitespace-nowrap pb-[0.16em] font-serif text-[13vw] leading-[0.9] tracking-[-0.04em] text-primary-foreground/90 xl:text-[10.8rem]">
             {settings.businessName}
           </p>
         </div>

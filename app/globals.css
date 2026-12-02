@@ -129,8 +129,8 @@
 /* Entrada suave de la portada (una sola vez, al cargar). */
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: 0.35;
+    transform: translateY(12px);
   }
 }
 .rise {
@@ -206,14 +206,6 @@
 
 /* ── Movimiento con el scroll (solo CSS; sin soporte o con "reducir
    movimiento", todo queda quieto y visible) ────────────────────── */
-@keyframes hand-hour {
-  from { transform: rotate(-60deg); }
-  to { transform: rotate(-30deg); }
-}
-@keyframes hand-minute {
-  from { transform: rotate(60deg); }
-  to { transform: rotate(240deg); }
-}
 @keyframes gear-turn {
   from { transform: rotate(0deg); }
   to { transform: rotate(240deg); }
@@ -224,15 +216,6 @@
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .scroll-hand-hour,
-    .scroll-hand-minute {
-      animation: hand-hour linear both;
-      animation-timeline: view();
-      animation-range: cover;
-    }
-    .scroll-hand-minute {
-      animation-name: hand-minute;
-    }
     .scroll-gear {
       animation: gear-turn linear both;
       animation-timeline: view();
@@ -283,6 +266,16 @@
    muy tenue, como fondo de secciones. */
 .guilloche {
   background-image:
-    repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.045) 0 1px, transparent 1px 14px),
-    repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.045) 0 1px, transparent 1px 14px);
+    repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.022) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.022) 0 1px, transparent 1px 18px);
+}
+
+/* Superficies del navegador en la paleta de la marca. */
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+html {
+  accent-color: var(--foreground);
+  caret-color: var(--foreground);
 }

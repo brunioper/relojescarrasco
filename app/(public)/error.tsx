@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export default function PublicError({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-24 text-center">
-      <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">
+      <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
         Algo no salió bien
       </p>
       <h1 className="mt-3 font-serif text-4xl leading-tight">No pudimos mostrar esta página</h1>

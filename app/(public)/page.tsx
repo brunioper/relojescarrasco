@@ -103,7 +103,7 @@ export default async function HomePage() {
             En compu: texto a la izquierda y el destacado a la derecha. */}
         <div className="relative isolate grid gap-5 pb-8 pt-5 md:pb-16 md:pt-14 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0">
           {/* Movimiento mecánico en gris claro, animado: se ve sin hacer scroll. */}
-          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-bottom-28 lg:left-[26%] lg:right-auto lg:top-auto lg:w-[44rem]" />
+          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-right-28 lg:top-1/2 lg:w-[50rem] lg:-translate-y-1/2 xl:-right-40" />
 
           <h1 className="rise rise-1 relative font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:col-span-7 lg:row-start-1 lg:self-end lg:text-[3.9rem] xl:text-[4.3rem]">
             Relojes originales,
@@ -266,10 +266,10 @@ export default async function HomePage() {
             <span className="text-primary-foreground">(02)</span>
             <span className="ml-3">Cómo trabajamos</span>
           </p>
-          <h2 className="reveal mt-8 max-w-5xl font-serif text-[2.6rem] leading-[1] md:text-6xl lg:text-[4.6rem]">
-            Si no es bueno, no llega a la vidriera.
+          <h2 className="reveal mt-8 max-w-5xl font-serif text-[2.2rem] leading-[1.02] md:text-5xl lg:text-[4.1rem]">
+            Detrás de cada reloj hay una decisión importante.
             <br />
-            <span className="text-primary-foreground/55">Y lo que llega, es original.</span>
+            <span className="text-primary-foreground/55">Nos ocupamos de que la tomes tranquilo.</span>
           </h2>
 
           <dl className="mt-10 grid max-w-4xl grid-cols-3 gap-x-4 border-t border-primary-foreground/15 pt-6 sm:mt-14 sm:gap-x-6 sm:pt-8">
@@ -306,7 +306,7 @@ export default async function HomePage() {
               { icon: DialIcon, title: "Criterio", text: "Lo que no cumple nuestro estándar, no se publica. Fotos reales y el estado descripto tal cual es.", spin: false },
             ].map(({ icon: Icon, title, text, spin }) => (
               <div key={title} className="reveal">
-                <Icon className={`h-9 w-9 text-primary-foreground/85 ${spin ? "scroll-gear" : ""}`} />
+                <Icon className={`h-9 w-9 text-primary-foreground/85 ${spin ? "animate-[spin_14s_linear_infinite] motion-reduce:animate-none" : ""}`} />
                 <p className="mt-5 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">{title}</p>
                 <p className="mt-2 text-base leading-relaxed text-primary-foreground/85">{text}</p>
               </div>

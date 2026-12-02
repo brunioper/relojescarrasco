@@ -13,7 +13,7 @@ export default async function TermsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-3xl">Términos y condiciones</h1>
+      <h1 className="font-serif text-[2.3rem] leading-[1.02] md:text-6xl">Términos y condiciones</h1>
       <div className="mt-8 space-y-4 text-sm leading-relaxed text-muted-foreground">
         <p className="whitespace-pre-line">{settings.termsText}</p>
 

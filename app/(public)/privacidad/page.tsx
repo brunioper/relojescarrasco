@@ -15,7 +15,7 @@ export default async function PrivacyPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-14">
-      <h1 className="font-serif text-3xl">Política de privacidad</h1>
+      <h1 className="font-serif text-[2.3rem] leading-[1.02] md:text-6xl">Política de privacidad</h1>
       <div className="mt-8 space-y-4 text-sm leading-relaxed text-muted-foreground">
         <p className="whitespace-pre-line">{settings.privacyText}</p>
         <h2 className="pt-4 font-serif text-lg text-foreground">Datos que recopilamos</h2>

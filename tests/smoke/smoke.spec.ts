@@ -81,7 +81,10 @@ test("ficha de producto: fotos, precio y botón de consulta", async ({ page }) =
     'header a[href^="https://ig.me/"], header a[href^="https://wa.me/"], footer a[href*="instagram.com"], footer a[href^="https://wa.me/"]'
   );
   if ((await channels.count()) > 0) {
-    const consultar = page.getByRole("link", { name: /Consultar por (Instagram|WhatsApp)/ }).first();
+    // Botón principal de la ficha: "Quiero este reloj" (relojes) o "Consultar por …" (accesorios).
+    const consultar = page
+      .getByRole("link", { name: /Quiero este reloj|Consultar por (Instagram|WhatsApp)/ })
+      .first();
     await expect(consultar).toBeVisible();
     expect(await consultar.getAttribute("href")).toMatch(/^https:\/\/(ig\.me|wa\.me)\//);
   } else {

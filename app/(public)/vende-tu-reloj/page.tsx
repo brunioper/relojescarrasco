@@ -35,10 +35,10 @@ export default async function SellYourWatchPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
       <div className="max-w-2xl">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">
+        <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
           Compramos relojes
         </p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">Vendé tu reloj</h1>
+        <h1 className="mt-3 font-serif text-[2.6rem] leading-[1] md:text-7xl">Vendé tu reloj</h1>
         <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
           Compramos relojes de calidad, con o sin caja y papeles. Contanos qué tenés y te respondemos
           personalmente.
