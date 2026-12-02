@@ -255,6 +255,9 @@
 .gear-ccw { animation: spin 26s linear infinite reverse; }
 .gear-ccw-fast { animation: spin 16s linear infinite reverse; }
 .movement * { vector-effect: non-scaling-stroke; }
+/* Barra de progreso del slider de la portada. */
+@keyframes hero-progress { from { transform: translateY(-50%) scaleX(0); } to { transform: translateY(-50%) scaleX(1); } }
+.hero-progress { animation: hero-progress linear forwards; }
 .balance-wheel { animation: balance 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
   .gear-cw-slow,

@@ -6,6 +6,7 @@ import { brandLabel, brandVariants, displayName, uniqueBrands } from "@/lib/bran
 import type { CatalogueProduct, SoldProduct } from "@/types/supabase";
 import { readCompatibility, readPublicVariants } from "@/lib/variants";
 import { brandSlug } from "@/lib/seo";
+import { pickHeroSlides } from "@/lib/hero";
 import { VINTAGE_AGE_YEARS } from "@/lib/product-highlights";
 import {
   PRICE_RANGES,
@@ -189,12 +190,8 @@ export async function fetchFeaturedProducts(limit = 4): Promise<CatalogueCard[]>
   return presentAll(data as CatalogueCard[]);
 }
 
-/**
- * Reloj de la portada (pedido del dueño, 2026-12-02): el SEGUNDO reloj
- * disponible de mayor valor, con foto. Si hay uno solo, ese. Así la
- * portada no depende de cuál fue el último que se subió.
- */
-export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
+/** Slider de portada: ver lib/hero.ts (2º, 3º y 4º más caros, marcas distintas). */
+export async function fetchHeroProducts(count = 3): Promise<CatalogueCard[]> {
   const supabase = createAnonClient();
   const { data } = await supabase
     .from("public_catalogue_products")
@@ -203,9 +200,8 @@ export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
     .eq("status", "disponible")
     .not("cover_image_path", "is", null)
     .order("price_usd", { ascending: false })
-    .limit(2);
-  const rows = presentAll((data ?? []) as CatalogueCard[]);
-  return rows[1] ?? rows[0] ?? null;
+    .limit(30);
+  return pickHeroSlides(presentAll((data ?? []) as CatalogueCard[]), count);
 }
 
 export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
