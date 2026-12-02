@@ -313,6 +313,19 @@ export async function fetchSoldProducts(limit = 8): Promise<SoldCard[]> {
   return presentAll(data as SoldCard[]);
 }
 
+/**
+ * Cantidad de relojes vendidos registrados en el panel (dato real, para la
+ * portada). Es un mínimo: solo cuenta las ventas cargadas. 0 si falla.
+ */
+export async function fetchSoldCount(): Promise<number> {
+  const supabase = createAnonClient();
+  const { count, error } = await supabase
+    .from("public_sold_products")
+    .select("id", { count: "exact", head: true });
+  if (error || count === null) return 0;
+  return count;
+}
+
 /** Correas compatibles con la marca de un reloj (venta cruzada en la ficha). */
 export async function fetchCompatibleAccessories(brand: string, limit = 4): Promise<CatalogueCard[]> {
   const supabase = createAnonClient();

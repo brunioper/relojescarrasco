@@ -203,3 +203,59 @@
   background-repeat: no-repeat;
   box-shadow: inset -1px 0 0 currentColor;
 }
+
+/* ── Movimiento con el scroll (solo CSS; sin soporte o con "reducir
+   movimiento", todo queda quieto y visible) ────────────────────── */
+@keyframes hand-hour {
+  from { transform: rotate(-60deg); }
+  to { transform: rotate(300deg); }
+}
+@keyframes hand-minute {
+  from { transform: rotate(60deg); }
+  to { transform: rotate(780deg); }
+}
+@keyframes gear-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(240deg); }
+}
+@keyframes drift-up {
+  from { transform: translateY(6%); }
+  to { transform: translateY(-6%); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-hand-hour,
+    .scroll-hand-minute {
+      animation: hand-hour linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .scroll-hand-minute {
+      animation-name: hand-minute;
+    }
+    .scroll-gear {
+      animation: gear-turn linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .scroll-drift {
+      animation: drift-up linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+/* Segundero que avanza a saltos (60 pasos por minuto). */
+@keyframes tick {
+  to { transform: rotate(360deg); }
+}
+.ticking {
+  animation: tick 60s steps(60) infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticking {
+    animation: none;
+  }
+}

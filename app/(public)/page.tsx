@@ -6,12 +6,17 @@ import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
 import { MinuteTrack, RegMarks } from "@/components/public/micro";
+import { CountUp } from "@/components/public/count-up";
+import { LiveClock } from "@/components/public/live-clock";
+import { ScrollDial } from "@/components/public/scroll-dial";
+import { CertificateIcon, DialIcon, GearIcon, LoupeIcon, ViewIcon } from "@/components/public/watch-icons";
 import { formatRating, reviewsSummary } from "@/lib/reviews";
 import { getPublicReviews } from "@/services/reviews";
 import {
   fetchCatalogueFacets,
   fetchFeaturedProducts,
   fetchLatestProducts,
+  fetchSoldCount,
   fetchSoldProducts,
 } from "@/services/catalogue";
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
@@ -27,9 +32,9 @@ export const metadata: Metadata = {
 
 /** Las promesas del negocio (confirmadas por el dueño), como índices de una esfera. */
 const PROMISES = [
-  { n: "01", title: "Autenticidad verificada", short: "Originales", text: "Referencia y número de serie" },
-  { n: "02", title: "Garantía por escrito", short: "Garantía", text: "Revisado y en funcionamiento" },
-  { n: "03", title: "Lo ves antes de decidir", short: "Lo ves antes", text: "En persona, en Carrasco" },
+  { n: "01", icon: LoupeIcon, title: "Autenticidad verificada", short: "Originales", text: "Referencia y número de serie" },
+  { n: "02", icon: CertificateIcon, title: "Garantía por escrito", short: "Garantía", text: "Revisado y en funcionamiento" },
+  { n: "03", icon: ViewIcon, title: "Lo ves antes de decidir", short: "Lo ves antes", text: "En persona, en Carrasco" },
 ] as const;
 
 const PRIMARY_BUTTON =
@@ -49,7 +54,7 @@ function SectionLabel({ n, children }: { n: string; children: React.ReactNode })
 }
 
 export default async function HomePage() {
-  const [settings, rate, facets, featured, latest, reviews, sold] = await Promise.all([
+  const [settings, rate, facets, featured, latest, reviews, sold, soldCount] = await Promise.all([
     getPublicSettings(),
     getCatalogueRate(),
     fetchCatalogueFacets(),
@@ -57,6 +62,7 @@ export default async function HomePage() {
     fetchLatestProducts(9),
     getPublicReviews(),
     fetchSoldProducts(6),
+    fetchSoldCount(),
   ]);
 
   const watches = latest.filter((p) => p.category === "reloj");
@@ -80,8 +86,11 @@ export default async function HomePage() {
       {/* ── Encabezado editorial ───────────────────────────────────── */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="rise flex items-center justify-between gap-4 whitespace-nowrap border-b py-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground sm:text-[0.7rem] sm:tracking-[0.2em]">
-          <span>
-            <span className="hidden sm:inline">Carrasco · </span>Montevideo
+          <span className="inline-flex items-center gap-3">
+            <span>
+              <span className="hidden sm:inline">Carrasco · </span>Montevideo
+            </span>
+            <LiveClock className="inline-flex items-center gap-1.5 text-foreground/80" />
           </span>
           <span className="hidden tabular md:inline">34°53′ S — 56°03′ O</span>
           {facets.watchCount > 0 && (
@@ -136,6 +145,7 @@ export default async function HomePage() {
               <div className="relative">
               <RegMarks />
               <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+                <div className="scroll-drift absolute inset-[-6%]">
                 <Image
                   src={heroImage}
                   alt={hero.cover_image_alt ?? hero.name}
@@ -144,6 +154,7 @@ export default async function HomePage() {
                   sizes="40vw"
                   className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
                 />
+                </div>
               </div>
               </div>
               <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
@@ -168,9 +179,12 @@ export default async function HomePage() {
       {/* ── Promesas, como índices ─────────────────────────────────── */}
       <section aria-label="Por qué comprar acá" className="border-y">
         <ul className="mx-auto grid max-w-7xl grid-cols-3 divide-x sm:px-6">
-          {PROMISES.map(({ n, title, short, text }) => (
+          {PROMISES.map(({ n, icon: Icon, title, short, text }) => (
             <li key={n} className="px-3 py-4 sm:px-6 sm:py-6">
-              <p className="font-mono text-[0.65rem] tracking-[0.2em] text-muted-foreground">{n}</p>
+              <p className="flex items-center justify-between font-mono text-[0.65rem] tracking-[0.2em] text-muted-foreground">
+                <span>{n}</span>
+                <Icon className="h-5 w-5 text-foreground/70 sm:h-6 sm:w-6" />
+              </p>
               <p className="mt-1 text-sm font-medium sm:text-base">
                 <span className="sm:hidden">{short}</span>
                 <span className="hidden sm:inline">{title}</span>
@@ -236,30 +250,60 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* ── La promesa del negocio, en su voz ─────────────────────── */}
-      <section className="bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
+      {/* ── Volumen y originalidad: datos reales y esfera que gira con el scroll ── */}
+      <section className="relative overflow-hidden bg-primary text-primary-foreground">
+        <ScrollDial className="absolute -right-40 top-1/2 hidden h-[44rem] w-[44rem] -translate-y-1/2 text-primary-foreground/[0.14] lg:block xl:-right-24" />
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
           <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
             <span className="text-primary-foreground">(02)</span>
             <span className="ml-3">Cómo trabajamos</span>
           </p>
-          <p className="reveal mt-8 max-w-5xl font-serif text-[2.4rem] leading-[1.02] md:text-7xl">
-            Preferimos vender menos relojes,{" "}
-            <span className="text-primary-foreground/55">pero venderlos bien.</span>
-          </p>
-          <div className="mt-12 grid gap-10 border-t border-primary-foreground/15 pt-8 md:grid-cols-3 md:gap-12">
+          <h2 className="reveal mt-8 max-w-5xl font-serif text-[2.6rem] leading-[1] md:text-6xl lg:text-[4.6rem]">
+            Vendemos muchos relojes.
+            <br />
+            <span className="text-primary-foreground/55">Todos, originales.</span>
+          </h2>
+
+          <dl className="mt-14 grid max-w-4xl grid-cols-2 gap-x-6 gap-y-10 border-t border-primary-foreground/15 pt-8 sm:grid-cols-3">
+            {soldCount >= 10 && (
+              <div>
+                <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Vendidos</dt>
+                <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+                  <CountUp value={soldCount} suffix="+" />
+                </dd>
+              </div>
+            )}
+            {facets.watchCount > 0 && (
+              <div>
+                <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Disponibles hoy</dt>
+                <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+                  <CountUp value={facets.watchCount} />
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">Verificados</dt>
+              <dd className="mt-2 font-serif text-5xl tabular md:text-6xl">
+                <CountUp value={100} suffix="%" />
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-16 grid max-w-5xl gap-10 md:grid-cols-3 md:gap-12">
             {[
-              ["Verificación", "Revisamos referencia y número de serie, y que caja, esfera, movimiento y brazalete correspondan al modelo."],
-              ["Funcionamiento", "Evaluamos el estado estético y mecánico. Cuando hace falta, el reloj pasa por service con relojeros de confianza."],
-              ["Criterio", "Lo que no cumple nuestro estándar, no se publica. Fotos reales y el estado descripto tal cual es."],
-            ].map(([title, text]) => (
-              <div key={title}>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">{title}</p>
-                <p className="mt-3 text-base leading-relaxed text-primary-foreground/85">{text}</p>
+              { icon: LoupeIcon, title: "Verificación", text: "Revisamos referencia y número de serie, y que caja, esfera, movimiento y brazalete correspondan al modelo.", spin: false },
+              { icon: GearIcon, title: "Funcionamiento", text: "Evaluamos el estado estético y mecánico. Cuando hace falta, el reloj pasa por service con relojeros de confianza.", spin: true },
+              { icon: DialIcon, title: "Criterio", text: "Lo que no cumple nuestro estándar, no se publica. Fotos reales y el estado descripto tal cual es.", spin: false },
+            ].map(({ icon: Icon, title, text, spin }) => (
+              <div key={title} className="reveal">
+                <Icon className={`h-9 w-9 text-primary-foreground/85 ${spin ? "scroll-gear" : ""}`} />
+                <p className="mt-5 font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">{title}</p>
+                <p className="mt-2 text-base leading-relaxed text-primary-foreground/85">{text}</p>
               </div>
             ))}
           </div>
-          <div className="mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[0.95rem]">
+
+          <div className="mt-14 flex flex-wrap gap-x-10 gap-y-3 text-[0.95rem]">
             <Link href="/autenticidad-y-garantia" className="inline-flex items-center gap-1.5 underline decoration-primary-foreground/40 underline-offset-[6px] hover:decoration-primary-foreground">
               Autenticidad y garantía
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
