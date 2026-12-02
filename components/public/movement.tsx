@@ -75,14 +75,15 @@ export function MovementBackdrop({ className }: { className?: string }) {
     <svg
       viewBox="0 0 760 620"
       aria-hidden="true"
-      className={cn("pointer-events-none select-none", className)}
+      // Trazo fijo en píxeles: se ve igual de nítido en el celular que en la compu.
+      className={cn("movement pointer-events-none select-none", className)}
       fill="none"
       stroke="currentColor"
-      strokeWidth="1"
+      strokeWidth="1.1"
     >
       {/* Platina: círculo exterior y tornillos. */}
       <circle cx="380" cy="320" r="296" strokeWidth="0.75" />
-      <circle cx="380" cy="320" r="284" strokeWidth="0.5" strokeDasharray="2 6" />
+      <circle cx="380" cy="320" r="284" strokeWidth="0.75" strokeDasharray="2 6" />
       {([[150, 120], [640, 430], [190, 520]] as const).map(([x, y]) => (
         <g key={`${x}-${y}`}>
           <circle cx={x} cy={y} r="11" />
@@ -99,7 +100,7 @@ export function MovementBackdrop({ className }: { className?: string }) {
       {/* Volante con su espiral: oscila. */}
       <g className="balance-wheel" style={{ transformOrigin: "560px 170px" }}>
         <circle cx="560" cy="170" r="86" strokeWidth="1.25" />
-        <circle cx="560" cy="170" r="80" strokeWidth="0.5" />
+        <circle cx="560" cy="170" r="80" strokeWidth="0.75" />
         {[0, 1, 2].map((i) => {
           const a = (i * Math.PI * 2) / 3;
           return <line key={i} x1="560" y1="170" x2={r2(560 + Math.cos(a) * 80)} y2={r2(170 + Math.sin(a) * 80)} />;
@@ -109,7 +110,7 @@ export function MovementBackdrop({ className }: { className?: string }) {
           return <circle key={i} cx={r2(560 + Math.cos(a) * 83)} cy={r2(170 + Math.sin(a) * 83)} r="2.2" />;
         })}
       </g>
-      <polyline points={spiral.join(" ")} strokeWidth="0.6" />
+      <polyline points={spiral.join(" ")} strokeWidth="0.75" />
 
       {/* Puente del volante y rubíes. */}
       <path d="M480 260 Q560 300 650 250" strokeWidth="0.75" />

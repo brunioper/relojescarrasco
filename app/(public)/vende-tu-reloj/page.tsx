@@ -15,11 +15,11 @@ export const metadata: Metadata = {
 const STEPS = [
   [
     "Contanos qué reloj tenés",
-    "Completá el formulario con la marca, el modelo y el estado. Lleva dos minutos.",
+    "Completá el formulario con la marca, el modelo, el estado y tu WhatsApp. Lleva dos minutos.",
   ],
   [
-    "Envianos las fotos",
-    "En el mismo chat, adjuntá fotos del frente, el fondo, la corona y el brazalete o la correa.",
+    "Te escribimos por WhatsApp",
+    "Ahí nos mandás fotos del frente, el fondo, la corona y el brazalete o la correa.",
   ],
   [
     "Recibí una valoración inicial",
@@ -30,7 +30,6 @@ const STEPS = [
 export default async function SellYourWatchPage() {
   const settings = await getPublicSettings();
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
-  const hasChannel = Boolean(instagramUsername || settings.whatsappNumber);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
@@ -72,19 +71,12 @@ export default async function SellYourWatchPage() {
         <section className="lg:col-span-3" aria-label="Datos de tu reloj">
           <div className="rounded-sm border bg-card p-6 sm:p-8">
             <h2 className="font-serif text-2xl">Datos de tu reloj</h2>
-            {hasChannel ? (
-              <div className="mt-6">
-                <SellWatchForm
-                  instagramUsername={instagramUsername}
-                  whatsappNumber={settings.whatsappNumber}
-                />
-              </div>
-            ) : (
-              <p className="mt-4 text-base text-muted-foreground">
-                En este momento el formulario no está disponible. Escribinos desde la página de
-                contacto.
-              </p>
-            )}
+            <div className="mt-6">
+              <SellWatchForm
+                instagramUsername={instagramUsername}
+                whatsappNumber={settings.whatsappNumber}
+              />
+            </div>
           </div>
         </section>
       </div>

@@ -7,6 +7,7 @@ import {
   rateSchema,
   uuidSchema,
 } from "@/lib/validation/money";
+import { isPlausiblePhone } from "@/lib/phone";
 
 /** Esquemas Zod de todas las entidades. Se validan en cliente Y servidor. */
 
@@ -251,6 +252,34 @@ export const orderRequestSchema = z
   });
 
 export type OrderRequestInput = z.infer<typeof orderRequestSchema>;
+
+// ------------------------------------------------------------
+// Consulta desde el sitio (nombre + WhatsApp)
+// ------------------------------------------------------------
+export const inquiryKindSchema = z.enum(["reloj", "contacto", "vender"]);
+export const inquiryStatusSchema = z.enum(["nueva", "contactada", "cerrada"]);
+
+export const inquirySchema = z.object({
+  kind: inquiryKindSchema,
+  product_id: uuidSchema.nullable().optional(),
+  name: z.string().trim().min(1, "Escribí tu nombre.").max(100),
+  phone: z
+    .string()
+    .trim()
+    .max(30, "Revisá el número de WhatsApp.")
+    .refine((v) => isPlausiblePhone(v), "Revisá el número de WhatsApp (ej.: 099 123 456)."),
+  message: z
+    .string()
+    .trim()
+    .max(2000)
+    .transform((v) => (v === "" ? null : v))
+    .nullable()
+    .optional(),
+  // Campo trampa anti-spam: debe llegar vacío.
+  website: z.string().optional().default(""),
+});
+
+export type InquiryInput = z.infer<typeof inquirySchema>;
 
 // ------------------------------------------------------------
 // Gasto general

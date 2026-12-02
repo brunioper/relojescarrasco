@@ -78,7 +78,7 @@ export default async function HomePage() {
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
   const heroHighlights = hero ? productHighlights(hero).slice(0, 3) : [];
   const rating = reviewsSummary(reviews.items);
-  const seeAll = facets.watchCount > 1 ? `Ver los ${facets.watchCount} relojes` : "Ver el catálogo";
+  const seeAll = facets.watchCount > 1 ? "Ver todos los relojes" : "Ver el catálogo";
   const brands = facets.brands.slice(0, 14);
 
   return (
@@ -104,7 +104,7 @@ export default async function HomePage() {
             En compu: texto a la izquierda y el destacado a la derecha. */}
         <div className="relative isolate grid gap-5 pb-8 pt-5 md:pb-16 md:pt-14 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0">
           {/* Movimiento mecánico en gris claro, animado: se ve sin hacer scroll. */}
-          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-left-56 lg:right-auto lg:top-1/2 lg:w-[46rem] lg:-translate-y-1/2 xl:-left-44" />
+          <MovementBackdrop className="absolute -right-16 -top-10 -z-10 w-[22rem] text-foreground/[0.17] sm:-right-24 sm:w-[38rem] lg:-left-20 lg:right-auto lg:top-1/2 lg:w-[44rem] lg:-translate-y-1/2 lg:text-foreground/[0.24] xl:-left-16" />
 
           <h1 className="rise rise-1 relative font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:col-span-7 lg:row-start-1 lg:self-end lg:text-[3.9rem] xl:text-[4.3rem]">
             Relojes originales,
@@ -339,9 +339,12 @@ export default async function HomePage() {
               </div>
             )}
             <div>
-              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Verificados</dt>
-              <dd className="mt-2 font-serif text-[2.1rem] leading-none tabular sm:text-5xl md:text-6xl">
-                <CountUp value={100} suffix="%" />
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Garantía</dt>
+              {/* Un dato en palabras: no repetir otro "100" al lado de los vendidos. */}
+              <dd className="mt-2 font-serif text-[1.45rem] leading-[0.95] text-gold sm:text-4xl md:text-5xl">
+                Por
+                <br />
+                escrito
               </dd>
             </div>
           </dl>

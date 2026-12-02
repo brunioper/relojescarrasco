@@ -207,3 +207,35 @@ describe("formulario «Vendé tu reloj»", () => {
     );
   });
 });
+
+describe("WhatsApp de las consultas", () => {
+  it("convierte celulares uruguayos al formato de wa.me", async () => {
+    const { toWhatsAppNumber, isPlausiblePhone, whatsAppChatUrl } = await import("@/lib/phone");
+    expect(toWhatsAppNumber("099 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("99123456")).toBe("59899123456");
+    expect(toWhatsAppNumber("+598 99 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("00598 99 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("+54 9 11 2345 6789")).toBe("5491123456789");
+    expect(isPlausiblePhone("099 123 456")).toBe(true);
+    expect(isPlausiblePhone("1234")).toBe(false);
+    expect(whatsAppChatUrl("099123456", "Hola Ana")).toBe("https://wa.me/59899123456?text=Hola%20Ana");
+  });
+
+  it("el mensaje de 'Vendé tu reloj' guardado no promete fotos en el mismo chat", () => {
+    const message = buildSellWatchMessage(
+      { name: "Ana", brand: "Omega", model: "Seamaster", hasBox: true, hasPapers: false },
+      { photosLine: false }
+    );
+    expect(message).not.toContain("fotos");
+  });
+});
+
+describe("Validación de consultas", () => {
+  it("exige nombre y un WhatsApp razonable", async () => {
+    const { inquirySchema } = await import("@/lib/validation/schemas");
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "Ana", phone: "099 123 456" }).success).toBe(true);
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "", phone: "099 123 456" }).success).toBe(false);
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "Ana", phone: "12" }).success).toBe(false);
+    expect(inquirySchema.safeParse({ kind: "spam", name: "Ana", phone: "099 123 456" }).success).toBe(false);
+  });
+});

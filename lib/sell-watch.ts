@@ -1,9 +1,8 @@
 /**
  * Mensaje del formulario "Vendé tu reloj" (lógica pura, testeable).
  *
- * El formulario no guarda datos en el sitio: arma un mensaje ordenado y
- * lo envía por el canal que elija la persona (Instagram o WhatsApp),
- * donde además puede adjuntar las fotos.
+ * El formulario guarda la consulta en el sitio (Panel → Consultas) con
+ * este mensaje ordenado; las fotos se piden después por WhatsApp.
  */
 
 export const SELL_CONDITIONS = [
@@ -32,7 +31,10 @@ export function validateSellWatch(input: SellWatchInput): string | null {
   return null;
 }
 
-export function buildSellWatchMessage(input: SellWatchInput): string {
+export function buildSellWatchMessage(
+  input: SellWatchInput,
+  { photosLine = true }: { photosLine?: boolean } = {}
+): string {
   const lines = [
     `Hola, soy ${input.name.trim()}. Quiero vender un reloj:`,
     `• Marca: ${input.brand.trim()}`,
@@ -44,6 +46,6 @@ export function buildSellWatchMessage(input: SellWatchInput): string {
   lines.push(`• Caja: ${input.hasBox ? "sí" : "no"}`);
   lines.push(`• Papeles: ${input.hasPapers ? "sí" : "no"}`);
   if (input.comments?.trim()) lines.push(`• Comentarios: ${input.comments.trim()}`);
-  lines.push("Les envío las fotos a continuación.");
+  if (photosLine) lines.push("Les envío las fotos a continuación.");
   return lines.join("\n");
 }

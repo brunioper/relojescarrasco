@@ -74,26 +74,18 @@ test("ficha de producto: fotos, precio y botón de consulta", async ({ page }) =
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("main p", { hasText: /US\$ [\d.,]+/ }).first()).toBeVisible();
 
-  // Encabezado y pie muestran los canales cargados en Configuración. Si hay canales y la
-  // ficha no tiene botón de consulta, el deploy rompió algo (y corresponde volver atrás).
-  // Si no hay ningún canal cargado es un dato faltante del panel: un rollback no lo arregla.
-  const channels = page.locator(
-    'header a[href^="https://ig.me/"], header a[href^="https://wa.me/"], footer a[href*="instagram.com"], footer a[href^="https://wa.me/"]'
-  );
-  if ((await channels.count()) > 0) {
-    // Botón principal de la ficha: "Quiero este reloj" (relojes) o "Consultar por …" (accesorios).
-    const consultar = page
-      .getByRole("link", { name: /Quiero este reloj|Consultar por (Instagram|WhatsApp)/ })
-      .first();
-    await expect(consultar).toBeVisible();
-    expect(await consultar.getAttribute("href")).toMatch(/^https:\/\/(ig\.me|wa\.me)\//);
+  // Botón principal de la ficha: abre el formulario de consulta (nombre + WhatsApp).
+  // Accesorios con variantes siguen con "Consultar por Instagram/WhatsApp".
+  // No se envía nada: el smoke corre contra producción.
+  const quiero = page.getByRole("button", { name: /Quiero este reloj|^Consultar$/ }).first();
+  if ((await quiero.count()) > 0) {
+    await expect(quiero).toBeVisible();
+    await quiero.click();
+    await expect(page.getByRole("dialog").getByLabel("Tu WhatsApp")).toBeVisible();
+    await page.keyboard.press("Escape");
   } else {
-    test.info().annotations.push({
-      type: "aviso",
-      description:
-        "No hay Instagram ni WhatsApp cargados en Configuración: la ficha no muestra botones de consulta.",
-    });
-    await expect(page.getByRole("link", { name: "Otras formas de contacto" }).first()).toBeVisible();
+    const consultar = page.getByRole("link", { name: /Consultar por (Instagram|WhatsApp)/ }).first();
+    await expect(consultar).toBeVisible();
   }
 
   const types = (await page.locator('script[type="application/ld+json"]').allTextContents()).map(

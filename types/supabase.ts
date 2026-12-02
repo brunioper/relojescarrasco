@@ -539,6 +539,53 @@ export type Database = {
         };
         Relationships: [];
       };
+      inquiries: {
+        Row: {
+          id: string;
+          kind: Database["public"]["Enums"]["inquiry_kind"];
+          product_id: string | null;
+          product_label: string | null;
+          name: string;
+          phone: string;
+          message: string | null;
+          status: Database["public"]["Enums"]["inquiry_status"];
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          kind: Database["public"]["Enums"]["inquiry_kind"];
+          product_id?: string | null;
+          product_label?: string | null;
+          name: string;
+          phone: string;
+          message?: string | null;
+          status?: Database["public"]["Enums"]["inquiry_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          kind?: Database["public"]["Enums"]["inquiry_kind"];
+          product_id?: string | null;
+          product_label?: string | null;
+          name?: string;
+          phone?: string;
+          message?: string | null;
+          status?: Database["public"]["Enums"]["inquiry_status"];
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "inquiries_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       order_requests: {
         Row: {
           id: string;
@@ -1496,6 +1543,16 @@ export type Database = {
         };
         Returns: string;
       };
+      create_inquiry: {
+        Args: {
+          p_kind: Database["public"]["Enums"]["inquiry_kind"];
+          p_product_id: string | null;
+          p_name: string;
+          p_phone: string;
+          p_message: string | null;
+        };
+        Returns: string;
+      };
       create_order_request: {
         Args: {
           p_product_id: string;
@@ -1638,6 +1695,8 @@ export type Database = {
       currency_code: "USD" | "UYU";
       expense_category_kind: "costo_producto" | "gasto_general" | "gasto_venta";
       movement_type: "automatico" | "manual" | "cuarzo" | "solar" | "otro";
+      inquiry_kind: "reloj" | "contacto" | "vender";
+      inquiry_status: "nueva" | "contactada" | "cerrada";
       order_delivery_method: "envio" | "retiro";
       order_request_status: "nuevo" | "contactado" | "confirmado" | "cancelado";
       payment_status: "pagado" | "parcial" | "pendiente" | "cancelado";
@@ -1692,6 +1751,9 @@ export type ProductSaleMode = Enums<"product_sale_mode">;
 export type ProductVariant = Tables<"product_variants">;
 export type ProductCompatibility = Tables<"product_compatibility">;
 export type OrderRequest = Tables<"order_requests">;
+export type Inquiry = Tables<"inquiries">;
+export type InquiryKind = Enums<"inquiry_kind">;
+export type InquiryStatus = Enums<"inquiry_status">;
 export type InstagramImportStatus =
   | "procesando"
   | "publicado"

@@ -59,10 +59,8 @@ test.describe("catálogo público", () => {
     await expect(
       page.locator("text=/conversión aproximada/").first()
     ).toBeVisible();
-    // Botón principal: "Quiero este reloj" abre el DM de Instagram de la cuenta
-    const instagram = page.getByRole("link", { name: /Quiero este reloj/ });
-    await expect(instagram).toBeVisible();
-    // Abre el DM con la consulta y el link de la ficha ya escritos (ig.me ?text=).
+    // Instagram queda como alternativa, con la consulta y el link de la ficha.
+    const instagram = page.getByRole("link", { name: "¿Preferís Instagram?" });
     const igHref = (await instagram.getAttribute("href")) ?? "";
     expect(igHref.startsWith("https://ig.me/m/relojes_carrasco?text=")).toBe(true);
     expect(igHref).toContain(encodeURIComponent("/catalogo/rolex-datejust-36-16233"));
@@ -130,8 +128,34 @@ test.describe("catálogo público", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Vendé tu reloj" })).toBeVisible();
     // Sin datos, el formulario avisa qué falta y no abre ningún chat.
     await page.waitForTimeout(3200); // tiempo mínimo anti-spam
-    await page.getByRole("button", { name: "Enviar por WhatsApp" }).click();
-    await expect(page.getByText("Escribí tu nombre.")).toBeVisible();
+    await page.getByRole("button", { name: "Enviar datos del reloj" }).click();
+    await expect(page.getByText("Indicá la marca del reloj.")).toBeVisible();
+  });
+
+  test("Quiero este reloj: la consulta queda guardada con el WhatsApp", async ({ page }) => {
+    await page.goto("/catalogo/rolex-datejust-36-16233");
+    await page.getByRole("button", { name: "Quiero este reloj" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByText("Dejanos tu nombre y tu WhatsApp")).toBeVisible();
+
+    // Sin datos no se envía.
+    await dialog.getByRole("button", { name: "Enviar consulta" }).click();
+    await expect(dialog.getByText("Escribí tu nombre.")).toBeVisible();
+
+    await dialog.getByLabel("Tu nombre").fill("Prueba E2E");
+    await dialog.getByLabel("Tu WhatsApp").fill("099 123 456");
+    await dialog.getByRole("button", { name: "Enviar consulta" }).click();
+    await expect(dialog.getByText("¡Listo, Prueba!")).toBeVisible();
+    await expect(dialog.getByText("099 123 456")).toBeVisible();
+  });
+
+  test("Contacto guarda la consulta sin pasar por Instagram", async ({ page }) => {
+    await page.goto("/contacto");
+    await page.getByLabel("Tu nombre").fill("Prueba Contacto");
+    await page.getByLabel("Tu WhatsApp").fill("+598 91 234 567");
+    await page.getByLabel("Tu consulta").fill("¿Compran relojes Seiko?");
+    await page.getByRole("button", { name: "Enviar consulta" }).click();
+    await expect(page.getByText("¡Listo, Prueba!")).toBeVisible();
   });
 
   test("sitemap y robots apuntan al mismo sitio e incluyen las páginas nuevas", async ({ request }) => {

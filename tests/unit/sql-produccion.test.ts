@@ -22,6 +22,10 @@ const STAGES = [
     production: "supabase/produccion/resenas.sql",
     migration: "supabase/migrations/20261201000001_public_reviews.sql",
   },
+  {
+    production: "supabase/produccion/consultas.sql",
+    migration: "supabase/migrations/20261202000001_inquiries.sql",
+  },
 ];
 
 describe("SQL de producción", () => {

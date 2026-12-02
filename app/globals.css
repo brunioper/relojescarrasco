@@ -251,9 +251,10 @@
   from { transform: rotate(-38deg); }
   to { transform: rotate(38deg); }
 }
-.gear-cw-slow { animation: spin 120s linear infinite; }
-.gear-ccw { animation: spin 70s linear infinite reverse; }
-.gear-ccw-fast { animation: spin 46s linear infinite reverse; }
+.gear-cw-slow { animation: spin 60s linear infinite; }
+.gear-ccw { animation: spin 26s linear infinite reverse; }
+.gear-ccw-fast { animation: spin 16s linear infinite reverse; }
+.movement * { vector-effect: non-scaling-stroke; }
 .balance-wheel { animation: balance 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
   .gear-cw-slow,
@@ -279,10 +280,11 @@ html {
   accent-color: var(--foreground);
   caret-color: var(--foreground);
 }
+/* En el celular las diagonales finas hacen "moiré" (vibran al scrollear):
+   ahí va una retícula de puntos, nítida en cualquier pantalla. */
 @media (max-width: 640px) {
   .guilloche {
-    background-image:
-      repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.018) 0 1px, transparent 1px 9px),
-      repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.018) 0 1px, transparent 1px 9px);
+    background-image: radial-gradient(circle, oklch(0.19 0 0 / 0.11) 0.75px, transparent 1.1px);
+    background-size: 14px 14px;
   }
 }

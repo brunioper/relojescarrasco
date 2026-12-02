@@ -33,6 +33,23 @@ HACÉ ESTO:
    dirección y email.
 3. Guardá. En unos minutos aparecen los botones en todo el sitio.
 
+## Consultas con WhatsApp (2 minutos, hacerlo ANTES de mergear #15)
+
+"Quiero este reloj", Contacto y "Vendé tu reloj" ya no mandan a la gente a pegar un mensaje en
+Instagram: dejan su nombre y su WhatsApp, y la consulta queda guardada para vos.
+
+1. Supabase → **SQL Editor** → **New query** → pegá todo el archivo
+   `supabase/produccion/consultas.sql` → **Run**. Solo agrega una tabla nueva.
+   La última línea tiene que devolver una fila con `inquiries`.
+2. Mergeá el PR. Las consultas aparecen en Panel → **Consultas**, con un número al lado cuando
+   hay nuevas. El botón **Escribir por WhatsApp** abre el chat con un saludo listo y marca la
+   consulta como "Contactada".
+3. Opcional: para recibir además un email por cada consulta, en Vercel cargá
+   `RESEND_API_KEY` y `ORDER_NOTIFICATION_EMAIL` (las mismas del aviso de pedidos).
+
+Si mergeás sin pegar el SQL, el formulario muestra un aviso con los links de Instagram y
+WhatsApp, así que no se pierde ninguna consulta, pero tampoco queda guardada.
+
 ## Para vender más: reseñas en el sitio (5 minutos)
 
 Las reseñas de clientes son lo que más tranquiliza a quien compra un reloj usado por internet.
