@@ -12,7 +12,7 @@ test.describe("catálogo público", () => {
     // En el celular el destacado del encabezado se oculta: cuenta el primero visible.
     await expect(page.locator('main a[href^="/catalogo/"]:visible').first()).toBeVisible();
 
-    await page.getByRole("link", { name: /Ver (el catálogo|los \d+ relojes)/ }).first().click();
+    await page.getByRole("link", { name: /Ver (el catálogo|todos los relojes)/ }).first().click();
     await expect(page).toHaveURL(/\/catalogo$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Catálogo");
 
@@ -129,7 +129,7 @@ test.describe("catálogo público", () => {
     // Sin datos, el formulario avisa qué falta y no abre ningún chat.
     await page.waitForTimeout(3200); // tiempo mínimo anti-spam
     await page.getByRole("button", { name: "Enviar datos del reloj" }).click();
-    await expect(page.getByText("Indicá la marca del reloj.")).toBeVisible();
+    await expect(page.getByText("Escribí tu nombre.")).toBeVisible();
   });
 
   test("Quiero este reloj: la consulta queda guardada con el WhatsApp", async ({ page }) => {
