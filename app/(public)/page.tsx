@@ -339,12 +339,10 @@ export default async function HomePage() {
               </div>
             )}
             <div>
-              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Garantía</dt>
-              {/* Un dato en palabras: no repetir otro "100" al lado de los vendidos. */}
-              <dd className="mt-2 font-serif text-[1.45rem] leading-[0.95] text-gold sm:text-4xl md:text-5xl">
-                Por
-                <br />
-                escrito
+              <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Verificados</dt>
+              {/* En champagne: se distingue del "100+" de vendidos. */}
+              <dd className="mt-2 font-serif text-[2.1rem] leading-none text-gold tabular sm:text-5xl md:text-6xl">
+                <CountUp value={100} suffix="%" />
               </dd>
             </div>
           </dl>
