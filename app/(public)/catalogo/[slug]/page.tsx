@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
+import { ArrowLeft, Check, Eye, Minus, ShieldCheck } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -25,16 +25,9 @@ import { CURRENCY_DISCLAIMER, formatUsd } from "@/lib/formatting/currency";
 import { buildInquiryMessage, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { siteUrl } from "@/lib/site";
 import { productImageUrl } from "@/lib/storage";
+import { MOVEMENT_LABELS, fallbackDescription, productHighlights } from "@/lib/product-highlights";
 
 export const revalidate = 120;
-
-const MOVEMENT_LABELS: Record<string, string> = {
-  automatico: "Automático",
-  manual: "Manual (cuerda)",
-  cuarzo: "Cuarzo",
-  solar: "Solar",
-  otro: "Otro",
-};
 
 type Params = Promise<{ slug: string }>;
 
@@ -46,7 +39,10 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const title = [product.name, product.reference_number ? `ref. ${product.reference_number}` : null]
     .filter(Boolean)
     .join(" ");
-  const summary = product.public_description.replace(/\s+/g, " ").trim().slice(0, 130);
+  const summary = (product.public_description.trim() || (product.category === "reloj" ? fallbackDescription(product) : ""))
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 130);
   const description = `${product.name} en venta en Montevideo: ${formatUsd(product.price_usd)}.${
     summary ? ` ${summary}` : ""
   }`;
@@ -173,6 +169,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       ? "Reservado"
       : "Disponible";
   const looksNew = isNew || /\b(nuevo|nueva|sin uso)\b/i.test(product.condition);
+  const highlights = isAccessory ? [] : productHighlights(product);
+  // Sin texto propio, una descripción hecha solo con los datos cargados.
+  const description = product.public_description.trim() || (isAccessory ? "" : fallbackDescription(product));
+
 
   const productJsonLd = {
     "@context": "https://schema.org",
@@ -182,7 +182,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     brand: { "@type": "Brand", name: product.brand },
     ...(product.model ? { model: product.model } : {}),
     ...(product.reference_number ? { mpn: product.reference_number } : {}),
-    ...(product.public_description ? { description: product.public_description } : {}),
+    ...(description ? { description } : {}),
     ...(galleryImages.length > 0 ? { image: galleryImages.map((img) => img.url) } : {}),
     offers: {
       "@type": "Offer",
@@ -231,7 +231,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       <JsonLd data={breadcrumbJsonLd} />
       <ProductViewTracker product={tracked} />
 
-      <nav className="mb-6 text-sm text-muted-foreground" aria-label="Miga de pan">
+      <Link
+        href="/catalogo"
+        className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground lg:hidden"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Catálogo
+      </Link>
+      <nav className="mb-6 hidden text-sm text-muted-foreground lg:block" aria-label="Miga de pan">
         <Link href="/catalogo" className="underline-offset-4 hover:text-foreground hover:underline">
           Catálogo
         </Link>
@@ -250,7 +257,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         <span className="text-foreground">{product.name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
+      <div className="grid gap-6 lg:grid-cols-12 lg:gap-14">
         <div className="min-w-0 lg:col-span-7">
           <ProductGallery images={galleryImages} productName={product.name} />
         </div>
@@ -262,14 +269,26 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             </p>
             <h1 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">{product.name}</h1>
             {subtitle && <p className="mt-2 text-base text-muted-foreground">{subtitle}</p>}
+            {highlights.length > 0 && (
+              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lo principal">
+                {highlights.map((item) => (
+                  <li
+                    key={item}
+                    className={`rounded-full border px-3 py-1 text-sm ${item.startsWith("Vintage") || item === "Caja y papeles" ? "border-gold/60 bg-gold-soft/40 text-foreground" : "text-muted-foreground"}`}
+                  >
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
 
-            <div className="mt-6">
+            <div className="mt-5">
               <CataloguePrice
                 priceUsd={product.price_usd}
                 catalogueRate={settings.showUyuConversion ? rate : null}
                 size="lg"
               />
-              <p className="mt-2 flex items-center gap-2 text-base">
+              <p className="mt-1.5 flex items-center gap-2 text-base">
                 <span
                   className={`inline-block h-2.5 w-2.5 rounded-full ${
                     availability === "Reservado" ? "bg-amber-500" : "bg-emerald-600"
@@ -300,12 +319,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               </div>
             )}
 
-            <div className="mt-7 flex flex-col gap-3">
+            <div className="mt-6 flex flex-col gap-3">
               {showInquiry && variants.length === 0 && instagramUsername && (
                 <InstagramInquiryButton
                   username={instagramUsername}
                   message={inquiryMessage}
                   product={tracked}
+                  label={isAccessory ? "Consultar por Instagram" : "Quiero este reloj"}
+                  className="min-h-14 text-lg"
                 />
               )}
               {showInquiry && variants.length === 0 && settings.whatsappNumber && (
@@ -315,18 +336,40 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   product={tracked}
                 />
               )}
+              <ul className="space-y-1.5 text-sm text-muted-foreground">
+                <li className="flex items-center gap-2">
+                  <Eye className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Lo ves en persona antes de decidir, sin compromiso.
+                </li>
+                <li className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Autenticidad verificada y garantía por escrito.
+                </li>
+              </ul>
               <p className="text-sm text-muted-foreground">
-                Te atendemos personalmente.{" "}
+                {instagramUsername
+                  ? "Te respondemos personalmente por Instagram."
+                  : "Te atendemos personalmente."}{" "}
                 <Link href="/contacto" className="underline underline-offset-4 hover:text-foreground">
                   Otras formas de contacto
                 </Link>
               </p>
             </div>
 
+            {/* En el celular la descripción va antes que el resto (en compu, abajo). */}
+            {description && (
+              <section className="mt-8 border-t pt-6 lg:hidden">
+                <h2 className="font-serif text-2xl">Descripción</h2>
+                <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </section>
+            )}
+
             {!isAccessory && (
               <div className="mt-8 border-t pt-6">
                 <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
-                  Qué incluye
+                  Estado y qué incluye
                 </h2>
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Fact
@@ -374,23 +417,23 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             <TrustPoints
               variant="stack"
               kind={isAccessory ? "accesorio" : "reloj"}
-              className="mt-8 border-t pt-6"
+              className="mt-8 hidden border-t pt-6 lg:block"
             />
           </div>
         </div>
       </div>
 
-      <div className="mt-14 grid gap-12 border-t pt-12 lg:grid-cols-12 lg:gap-14">
-        {product.public_description && (
-          <section className="lg:col-span-7">
+      <div className="mt-10 grid gap-12 border-t pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-14 lg:pt-12">
+        {description && (
+          <section className="hidden lg:col-span-7 lg:block">
             <h2 className="font-serif text-2xl">Descripción</h2>
             <p className="mt-4 max-w-prose whitespace-pre-line text-base leading-relaxed text-muted-foreground">
-              {product.public_description}
+              {description}
             </p>
           </section>
         )}
 
-        <section className={product.public_description ? "lg:col-span-5" : "lg:col-span-7"}>
+        <section className={description ? "lg:col-span-5" : "lg:col-span-7"}>
           <h2 className="font-serif text-2xl">Especificaciones</h2>
           <dl className="mt-4">
             {specs
@@ -456,20 +499,30 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       )}
 
       {/* Barra fija en el celular: el botón de consulta siempre a mano. */}
-      {showInquiry && variants.length === 0 && instagramUsername && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+      {showInquiry && variants.length === 0 && (instagramUsername || settings.whatsappNumber) && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
           <div className="mx-auto flex max-w-xl items-center gap-4">
             <div className="min-w-0 shrink-0">
-              <p className="text-xs text-muted-foreground">Precio</p>
+              <p className="max-w-[9rem] truncate text-xs text-muted-foreground">{product.name}</p>
               <p className="text-lg font-semibold leading-tight">{formatUsd(product.price_usd)}</p>
             </div>
-            <InstagramInquiryButton
-              username={instagramUsername}
-              message={inquiryMessage}
-              product={tracked}
-              label="Consultar"
-              className="flex-1"
-            />
+            {instagramUsername ? (
+              <InstagramInquiryButton
+                username={instagramUsername}
+                message={inquiryMessage}
+                product={tracked}
+                label={isAccessory ? "Consultar" : "Lo quiero"}
+                className="flex-1"
+              />
+            ) : (
+              <WhatsAppInquiryButton
+                phoneNumber={settings.whatsappNumber!}
+                message={inquiryMessage}
+                product={tracked}
+                label={isAccessory ? "Consultar" : "Lo quiero"}
+                className="flex-1 border-0 bg-primary text-primary-foreground hover:bg-primary/90"
+              />
+            )}
           </div>
         </div>
       )}

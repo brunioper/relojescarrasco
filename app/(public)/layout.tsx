@@ -58,11 +58,11 @@ export default async function PublicLayout({ children }: { children: React.React
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-20">
           <Link
             href="/"
-            className="flex items-center gap-2.5"
+            className="flex min-w-0 items-center gap-2"
             aria-label={`${settings.businessName} — ir al inicio`}
           >
-            <LogoMark size={40} invert />
-            <span className="font-serif text-lg tracking-wide lg:text-xl">
+            <LogoMark size={36} invert />
+            <span className="truncate whitespace-nowrap font-serif text-base tracking-wide sm:text-lg lg:text-xl">
               {settings.businessName}
             </span>
           </Link>
@@ -102,6 +102,33 @@ export default async function PublicLayout({ children }: { children: React.React
             )}
           </nav>
 
+          {/* En el celular, el contacto queda a un toque (no escondido en el menú). */}
+          <div className="ml-auto flex items-center gap-1 lg:hidden">
+            {instagramUsername ? (
+              <a
+                href={instagramDmUrl(instagramUsername)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Escribinos por Instagram"
+                className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+              >
+                <Instagram className="h-5 w-5" aria-hidden="true" />
+                <span className="hidden min-[420px]:inline">Escribinos</span>
+              </a>
+            ) : (
+              settings.whatsappNumber && (
+                <a
+                  href={`https://wa.me/${settings.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-md bg-primary px-3 text-sm text-primary-foreground"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )
+            )}
+          </div>
           <MobileNav
             links={[...NAV_LINKS]}
             whatsappNumber={settings.whatsappNumber}

@@ -1,6 +1,8 @@
 import "server-only";
 
+import { cache } from "react";
 import { createAnonClient } from "@/lib/supabase/server";
+import { brandLabel, brandVariants, displayName, uniqueBrands } from "@/lib/brands";
 import type { CatalogueProduct, SoldProduct } from "@/types/supabase";
 import { readCompatibility, readPublicVariants } from "@/lib/variants";
 import {
@@ -23,6 +25,48 @@ export { PRICE_RANGES, SIZE_RANGES };
  */
 
 export const CATALOGUE_PAGE_SIZE = 12;
+
+/**
+ * Marca y título como los ve el cliente: corrige errores de tipeo
+ * ("Tag Heur" → "TAG Heuer") sin tocar la base. Todo lo que sale de este
+ * módulo pasa por acá (tarjetas, ficha, títulos de página, datos para Google).
+ */
+function present<T extends { brand: string; name: string; reference_number?: string | null }>(row: T): T {
+  const reference = row.reference_number?.trim();
+  return {
+    ...row,
+    brand: brandLabel(row.brand),
+    name: displayName(row.name, row.brand),
+    // Las referencias se escriben en mayúscula ("wk2116" → "WK2116").
+    ...(reference ? { reference_number: reference === reference.toLowerCase() ? reference.toUpperCase() : reference } : {}),
+  };
+}
+
+/** "acero" y "Acero" son el mismo material: se muestran una vez, con mayúscula inicial. */
+function uniqueMaterials(values: (string | null)[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const value of values) {
+    const trimmed = value?.trim();
+    if (!trimmed) continue;
+    const key = trimmed.toLowerCase();
+    if (!byKey.has(key)) byKey.set(key, trimmed.charAt(0).toUpperCase() + trimmed.slice(1));
+  }
+  return [...byKey.values()].sort((a, b) => a.localeCompare(b, "es"));
+}
+
+function presentAll<T extends { brand: string; name: string }>(rows: T[] | null | undefined): T[] {
+  return (rows ?? []).map(present);
+}
+
+/** Todas las formas en que está cargada cada marca (una consulta por pedido). */
+const loadedBrands = cache(async (): Promise<string[]> => {
+  const { data } = await createAnonClient().from("public_catalogue_products").select("brand");
+  return (data ?? []).map((row) => row.brand);
+});
+
+async function variantsOf(brand: string): Promise<string[]> {
+  return brandVariants(brand, await loadedBrands());
+}
 
 const SELECT_CARD_COLUMNS =
   "id, slug, name, brand, model, reference_number, year_approx, movement, case_material, diameter_mm, condition, includes_box, includes_documentation, status, category, stock_quantity, is_featured, price_usd, published_at, cover_image_path, cover_image_alt" as const;
@@ -77,10 +121,11 @@ export async function fetchCataloguePage(
       );
     }
   }
-  if (filters.brand) query = query.eq("brand", filters.brand);
+  if (filters.brand) query = query.in("brand", await variantsOf(filters.brand));
   if (filters.category) query = query.eq("category", filters.category);
   if (filters.movement) query = query.eq("movement", filters.movement);
-  if (filters.material) query = query.eq("case_material", filters.material);
+  // Sin distinguir mayúsculas ("acero" = "Acero"); se escapan los comodines.
+  if (filters.material) query = query.ilike("case_material", filters.material.replace(/[%_\\]/g, "\\$&"));
   if (filters.size) {
     const range = SIZE_RANGES.find((r) => r.value === filters.size);
     if (range?.min !== undefined) query = query.gte("diameter_mm", range.min);
@@ -124,7 +169,7 @@ export async function fetchCataloguePage(
 
   const total = count ?? 0;
   return {
-    products: (data ?? []) as CatalogueCard[],
+    products: presentAll(data as CatalogueCard[]),
     total,
     page,
     pageCount: Math.max(1, Math.ceil(total / CATALOGUE_PAGE_SIZE)),
@@ -139,7 +184,7 @@ export async function fetchFeaturedProducts(limit = 4): Promise<CatalogueCard[]>
     .eq("is_featured", true)
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(limit);
-  return (data ?? []) as CatalogueCard[];
+  return presentAll(data as CatalogueCard[]);
 }
 
 export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
@@ -149,7 +194,7 @@ export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
     .select(SELECT_CARD_COLUMNS)
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(limit);
-  return (data ?? []) as CatalogueCard[];
+  return presentAll(data as CatalogueCard[]);
 }
 
 export async function fetchProductBySlug(slug: string): Promise<CatalogueProduct | null> {
@@ -160,7 +205,7 @@ export async function fetchProductBySlug(slug: string): Promise<CatalogueProduct
     .eq("slug", slug)
     .maybeSingle();
   // select("*") es seguro AQUÍ: la vista solo contiene columnas públicas.
-  return (data as CatalogueProduct | null) ?? null;
+  return data ? present(data as CatalogueProduct) : null;
 }
 
 /**
@@ -178,12 +223,12 @@ export async function fetchRelatedProducts(
     .from("public_catalogue_products")
     .select(SELECT_CARD_COLUMNS)
     .eq("category", category)
-    .eq("brand", brand)
+    .in("brand", await variantsOf(brand))
     .neq("id", excludeId)
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(limit);
 
-  const related = (sameBrand ?? []) as CatalogueCard[];
+  const related = presentAll(sameBrand as CatalogueCard[]);
   if (related.length >= limit) return related;
 
   const { data: latest } = await supabase
@@ -195,7 +240,7 @@ export async function fetchRelatedProducts(
     .limit(limit * 2);
 
   const seen = new Set(related.map((p) => p.id));
-  for (const product of (latest ?? []) as CatalogueCard[]) {
+  for (const product of presentAll(latest as CatalogueCard[])) {
     if (related.length >= limit) break;
     if (!seen.has(product.id)) related.push(product);
   }
@@ -212,6 +257,8 @@ export type CatalogueFacets = {
   compatibleBrands: string[];
   /** true si hay relojes marcados como nuevos (para ofrecer el filtro). */
   hasNewWatches: boolean;
+  /** Relojes publicados hoy (para la portada). */
+  watchCount: number;
 };
 
 /** Valores disponibles para los filtros (marcas y materiales con stock publicado). */
@@ -222,11 +269,6 @@ export async function fetchCatalogueFacets(): Promise<CatalogueFacets> {
     .select("brand, case_material, category");
 
   const rows = data ?? [];
-  const unique = (values: (string | null)[]) =>
-    [...new Set(values.map((v) => v?.trim()).filter((v): v is string => Boolean(v)))].sort((x, y) =>
-      x.localeCompare(y, "es")
-    );
-
   // Facetas de la Etapa 2 (variantes, compatibilidad, nuevo/usado). Se leen
   // aparte y con tolerancia a errores: si la base aún no tiene esas columnas,
   // el catálogo sigue funcionando sin esos filtros.
@@ -247,12 +289,13 @@ export async function fetchCatalogueFacets(): Promise<CatalogueFacets> {
   }
 
   return {
-    brands: unique(rows.map((r) => r.brand)),
-    materials: unique(rows.filter((r) => r.category === "reloj").map((r) => r.case_material)),
+    brands: uniqueBrands(rows.map((r) => r.brand)),
+    materials: uniqueMaterials(rows.filter((r) => r.category === "reloj").map((r) => r.case_material)),
     hasAccessories: rows.some((r) => r.category === "accesorio"),
     strapWidths: [...strapWidths].sort((a, b) => a - b),
     compatibleBrands: [...compatibleBrands].sort((a, b) => a.localeCompare(b, "es")),
     hasNewWatches,
+    watchCount: rows.filter((r) => r.category === "reloj").length,
   };
 }
 
@@ -267,7 +310,7 @@ export async function fetchSoldProducts(limit = 8): Promise<SoldCard[]> {
     .order("sold_month", { ascending: false })
     .limit(limit);
   if (error) return [];
-  return (data ?? []) as SoldCard[];
+  return presentAll(data as SoldCard[]);
 }
 
 /** Correas compatibles con la marca de un reloj (venta cruzada en la ficha). */
@@ -281,7 +324,7 @@ export async function fetchCompatibleAccessories(brand: string, limit = 4): Prom
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(limit);
   if (error) return [];
-  return (data ?? []) as CatalogueCard[];
+  return presentAll(data as CatalogueCard[]);
 }
 
 /** Correas y accesorios en stock (venta cruzada en la ficha de un reloj). */
@@ -293,7 +336,7 @@ export async function fetchAccessories(limit = 4): Promise<CatalogueCard[]> {
     .eq("category", "accesorio")
     .order("published_at", { ascending: false, nullsFirst: false })
     .limit(limit);
-  return (data ?? []) as CatalogueCard[];
+  return presentAll(data as CatalogueCard[]);
 }
 
 export async function fetchAllSlugs(): Promise<{ slug: string; updated_at: string }[]> {

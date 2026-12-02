@@ -17,6 +17,7 @@ import { uuidSchema } from "@/lib/validation/money";
 import { convertForStorage } from "@/services/finance/currency";
 import { downloadImage, fetchInstagramImageUrls } from "@/services/instagram";
 import { uniqueProductSlug } from "@/services/products/slug";
+import { slugLooksWrong, textFixes } from "@/lib/product-quality";
 import { z } from "zod";
 import type { Json } from "@/types/supabase";
 
@@ -255,7 +256,8 @@ export async function duplicateProductAction(
 
   if (!source) return fail("El producto no existe.");
 
-  const slug = await uniqueProductSlug(supabase, `${source.brand} ${source.model || source.name} copia`);
+  // Sin "copia" en el link: en relojería suena a réplica. El número al final lo distingue.
+  const slug = await uniqueProductSlug(supabase, `${source.brand} ${source.model || source.name}`);
   const { data, error } = await supabase
     .from("products")
     .insert({
@@ -752,4 +754,40 @@ export async function cancelSaleAction(saleId: unknown, reason: string): Promise
   revalidatePath("/admin/ventas");
   revalidateProduct();
   return ok(null);
+}
+
+/**
+ * "Revisar fichas": corrige con un clic la marca mal escrita, el título y,
+ * si hace falta, el link público (sin "copia" ni la marca mal escrita).
+ * El link viejo deja de funcionar: el panel lo avisa antes.
+ */
+export async function fixProductTextsAction(productId: unknown): Promise<ActionResult<{ slug: string }>> {
+  const ctx = await requireAdminAction();
+  if (!ctx) return fail("No tiene permisos.");
+  const id = uuidSchema.safeParse(productId);
+  if (!id.success) return fail("Producto inválido.");
+
+  const supabase = await createClient();
+  const { data: product } = await supabase
+    .from("products")
+    .select("name, brand, model, slug")
+    .eq("id", id.data)
+    .is("deleted_at", null)
+    .single();
+  if (!product) return fail("El producto no existe.");
+
+  const fixed = textFixes(product);
+  const slug = slugLooksWrong(product.slug, product.brand)
+    ? await uniqueProductSlug(supabase, `${fixed.brand} ${product.model || fixed.name}`, id.data)
+    : product.slug;
+
+  const { error } = await supabase
+    .from("products")
+    .update({ brand: fixed.brand, name: fixed.name, slug, updated_by: ctx.userId })
+    .eq("id", id.data);
+  if (error) return fail(safeErrorMessage(error));
+
+  revalidateProduct(id.data);
+  if (slug !== product.slug) revalidatePath(`/catalogo/${product.slug}`);
+  return ok({ slug });
 }
