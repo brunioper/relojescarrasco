@@ -62,11 +62,7 @@ export function ProductCard({
           </div>
         )}
         {badge && (
-          <span
-            className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-xs font-medium uppercase tracking-wider shadow-sm ${
-              badge === "Nuevo ingreso" ? "bg-primary text-primary-foreground" : "bg-background/95 text-foreground"
-            }`}
-          >
+          <span className="absolute left-2.5 top-2.5 rounded-sm bg-background/90 px-2 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
             {badge}
           </span>
         )}

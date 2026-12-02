@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Eye,
-  Instagram,
-  MapPin,
-  MessageCircle,
-  ShieldCheck,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Eye, Instagram, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
@@ -32,33 +24,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Lo que da confianza, arriba de todo (no al final de la página). */
+/** Lo que da confianza, en una franja sobria justo debajo del encabezado. */
 const PROMISES = [
-  { icon: ShieldCheck, text: "Autenticidad verificada" },
-  { icon: Sparkles, text: "Garantía por escrito" },
-  { icon: Eye, text: "Lo ves en persona antes de decidir" },
+  { icon: ShieldCheck, title: "Autenticidad verificada", short: "Originales", text: "Referencia y número de serie" },
+  { icon: Sparkles, title: "Garantía por escrito", short: "Con garantía", text: "Revisado y en funcionamiento" },
+  { icon: Eye, title: "Lo ves antes de decidir", short: "Lo ves antes", text: "En persona, en Carrasco" },
 ] as const;
 
-const STEPS = [
-  {
-    icon: ShieldCheck,
-    title: "Revisado antes de publicar",
-    text: "Verificamos referencia y número de serie, y el estado estético y mecánico de cada reloj.",
-  },
-  {
-    icon: Eye,
-    title: "Lo ves en persona",
-    text: "Coordinamos en Carrasco para que lo veas y lo pruebes. Sin compromiso.",
-  },
-  {
-    icon: Sparkles,
-    title: "Con garantía por escrito",
-    text: "Te lo entregamos en funcionamiento y con garantía. Te atendemos personalmente.",
-  },
-] as const;
+const PRIMARY_BUTTON =
+  "inline-flex h-13 items-center justify-center gap-2 rounded-sm bg-primary px-7 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
-const LIGHT_BUTTON =
-  "inline-flex h-13 items-center justify-center gap-2 rounded-sm bg-background px-7 text-base font-medium text-foreground transition-colors hover:bg-gold-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft focus-visible:ring-offset-2 focus-visible:ring-offset-primary";
+const TEXT_LINK =
+  "inline-flex items-center gap-1.5 underline decoration-gold underline-offset-8 transition-colors hover:text-gold-deep";
 
 export default async function HomePage() {
   const [settings, rate, facets, featured, latest, reviews, sold] = await Promise.all([
@@ -88,125 +65,109 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_85%_10%,oklch(0.4_0.03_78),transparent)]"
-        />
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-8 pt-7 sm:px-6 md:pb-14 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-          <div className="max-w-xl">
-            <p className="rise text-xs font-medium uppercase tracking-[0.28em] text-gold-soft">
-              Carrasco · Montevideo
-            </p>
-            <h1 className="rise rise-1 mt-3 font-serif text-[2rem] leading-[1.1] sm:text-5xl lg:text-6xl">
-              Relojes originales,{" "}
-              <em className="font-normal italic text-gold-soft">revisados uno por uno</em>
-            </h1>
-            <p className="rise rise-2 mt-3 text-base leading-relaxed text-primary-foreground/80 sm:mt-5 sm:text-lg">
-              Nuevos, usados y vintage, con garantía. Los podés ver en persona en Carrasco antes de
-              comprar.
-            </p>
-            <div className="rise rise-3 mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
-              <Link href="/catalogo" className={`${LIGHT_BUTTON} w-full sm:w-auto`}>
-                {seeAll}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/vende-tu-reloj"
-                className="inline-flex h-11 items-center justify-center px-2 text-base underline decoration-gold-soft/60 underline-offset-8 hover:text-gold-soft sm:h-13 sm:px-4"
-              >
-                ¿Querés vender el tuyo?
-              </Link>
-            </div>
-            {rating.average !== null && (
-              <a
-                href="#resenas"
-                className="rise rise-3 mt-6 inline-flex items-center gap-2 text-sm text-primary-foreground/90 underline-offset-4 hover:underline sm:mt-8"
-              >
-                <ReviewStars rating={rating.average} className="text-gold-soft" />
-                <span className="font-medium">{formatRating(rating.average)}</span>
-                <span className="text-primary-foreground/70">· {rating.count} reseñas de clientes</span>
-              </a>
-            )}
-            <ul className="rise rise-3 mt-6 grid gap-2 text-sm text-primary-foreground/85 sm:mt-8 sm:flex sm:flex-wrap sm:gap-x-6">
-              {PROMISES.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-2">
-                  <Icon className="h-4 w-4 shrink-0 text-gold-soft" aria-hidden="true" />
-                  {text}
-                </li>
-              ))}
-            </ul>
+      {/* Encabezado: claro, mucho aire, una sola acción principal. */}
+      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-7 pt-7 sm:px-6 md:pb-14 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+        <div className="max-w-xl">
+          <p className="rise text-xs font-medium uppercase tracking-[0.28em] text-gold-deep">
+            Carrasco · Montevideo
+          </p>
+          <h1 className="rise rise-1 mt-4 font-serif text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem]">
+            Relojes originales,{" "}
+            <em className="font-normal italic text-gold-deep">revisados uno por uno</em>
+          </h1>
+          <p className="rise rise-2 mt-3 max-w-md text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
+            Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
+          </p>
+          <div className="rise rise-3 mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-7">
+            <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
+              {seeAll}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link href="/vende-tu-reloj" className={`${TEXT_LINK} justify-center text-base`}>
+              Vender tu reloj
+            </Link>
           </div>
-
-          {hero && heroImage && (
-            <Link
-              href={`/catalogo/${hero.slug}`}
-              className="rise rise-2 group relative hidden w-full max-w-[27rem] justify-self-end pb-10 pl-8 focus-visible:outline-none lg:block"
+          {rating.average !== null && (
+            <a
+              href="#resenas"
+              className="rise rise-3 mt-5 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline sm:mt-7"
             >
-              <span
-                aria-hidden="true"
-                className="absolute bottom-6 left-0 right-5 top-5 border border-gold/50"
+              <ReviewStars rating={rating.average} />
+              <span className="font-medium">{formatRating(rating.average)}</span>
+              <span className="text-muted-foreground">· {rating.count} reseñas de clientes</span>
+            </a>
+          )}
+        </div>
+
+        {hero && heroImage && (
+          <Link
+            href={`/catalogo/${hero.slug}`}
+            className="rise rise-2 group hidden focus-visible:outline-none lg:block"
+          >
+            <div className="relative aspect-square overflow-hidden rounded-sm bg-muted">
+              <Image
+                src={heroImage}
+                alt={hero.cover_image_alt ?? hero.name}
+                fill
+                priority
+                sizes="45vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
-              <div className="relative aspect-[4/5] overflow-hidden bg-primary-foreground/10">
-                <Image
-                  src={heroImage}
-                  alt={hero.cover_image_alt ?? hero.name}
-                  fill
-                  priority
-                  sizes="40vw"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="absolute bottom-0 left-0 w-[min(88%,21rem)] bg-background p-5 text-foreground shadow-xl ring-2 ring-transparent group-focus-visible:ring-gold-soft">
+            </div>
+            <div className="mt-4 flex items-end justify-between gap-6">
+              <div>
                 <p className="text-xs font-medium uppercase tracking-[0.18em] text-gold-deep">
                   Destacado · {hero.brand}
                 </p>
-                <p className="mt-1 font-serif text-xl leading-snug">{hero.name}</p>
+                <p className="mt-1 font-serif text-xl leading-snug group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">
+                  {hero.name}
+                </p>
                 {heroHighlights.length > 0 && (
-                  <p className="mt-1 text-sm text-muted-foreground">{heroHighlights.join(" · ")}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{heroHighlights.join(" · ")}</p>
                 )}
-                <div className="mt-2 flex items-end justify-between gap-3">
-                  <CataloguePrice
-                    priceUsd={hero.price_usd}
-                    catalogueRate={rate}
-                    showUyu={false}
-                    size="md"
-                  />
-                  <span className="inline-flex items-center gap-1 text-sm underline decoration-gold underline-offset-4">
-                    Ver reloj
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </div>
               </div>
-            </Link>
-          )}
-        </div>
+              <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="shrink-0" />
+            </div>
+          </Link>
+        )}
+      </section>
+
+      <section aria-label="Por qué comprar acá" className="border-y">
+        <ul className="mx-auto grid max-w-7xl grid-cols-3 divide-x sm:px-6">
+          {PROMISES.map(({ icon: Icon, title, short, text }) => (
+            <li
+              key={title}
+              className="flex flex-col items-center gap-1.5 px-2 py-4 text-center sm:flex-row sm:justify-center sm:gap-3 sm:px-4 sm:py-6 sm:text-left"
+            >
+              <Icon className="h-5 w-5 shrink-0 text-gold-deep" strokeWidth={1.5} aria-hidden="true" />
+              <p className="text-xs sm:text-sm">
+                <span className="font-medium sm:hidden">{short}</span>
+                <span className="hidden font-medium sm:inline">{title}</span>
+                <span className="hidden text-muted-foreground lg:inline"> · {text}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {available.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 md:pb-20 md:pt-14">
+        <section className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-16">
           <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
             <h2 className="font-serif text-2xl md:text-4xl">Disponibles ahora</h2>
-            <Link
-              href="/catalogo"
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm underline decoration-gold underline-offset-8 hover:text-gold-deep md:text-base"
-            >
+            <Link href="/catalogo" className={`${TEXT_LINK} shrink-0 text-sm md:text-base`}>
               Ver todos
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
 
           {facets.brands.length > 1 && (
-            <nav aria-label="Marcas en el catálogo" className="-mx-4 mb-7 sm:mx-0 md:mb-10">
-              <ul className="flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0">
+            <nav aria-label="Marcas en el catálogo" className="-mx-4 mb-8 sm:mx-0 md:mb-10">
+              <ul className="flex gap-x-6 gap-y-2 overflow-x-auto px-4 pb-1 text-sm text-muted-foreground [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0">
                 {facets.brands.slice(0, 14).map((brand) => (
                   <li key={brand} className="shrink-0">
                     <Link
                       href={`/catalogo?marca=${encodeURIComponent(brand)}`}
-                      className="inline-flex h-10 items-center rounded-full border bg-card px-4 text-sm transition-colors hover:border-foreground"
+                      className="inline-flex h-9 items-center uppercase tracking-[0.14em] underline-offset-8 transition-colors hover:text-foreground hover:underline hover:decoration-gold"
                     >
                       {brand}
                     </Link>
@@ -216,7 +177,7 @@ export default async function HomePage() {
             </nav>
           )}
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
             {available.map((product, i) => (
               <ProductCard
                 key={product.id}
@@ -228,11 +189,8 @@ export default async function HomePage() {
             ))}
           </div>
 
-          <div className="mt-10 flex justify-center">
-            <Link
-              href="/catalogo"
-              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-sm bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
-            >
+          <div className="mt-12 flex justify-center">
+            <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
               {seeAll}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -240,22 +198,41 @@ export default async function HomePage() {
         </section>
       )}
 
-      <ReviewsSection data={reviews} className="border-t bg-secondary/40" />
+      {/* La promesa del negocio, en su voz y con criterios concretos. */}
+      <section className="border-t bg-secondary/50">
+        <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 md:py-24">
+          <p className="font-serif text-2xl leading-snug md:text-[2.4rem] md:leading-tight">
+            “Preferimos vender menos relojes, pero venderlos bien.”
+          </p>
+          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            Verificamos referencia y número de serie, revisamos el estado estético y mecánico y, cuando
+            hace falta, el reloj pasa por service con relojeros de confianza. Lo que no cumple nuestro
+            estándar, no se publica.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-base">
+            <Link href="/autenticidad-y-garantia" className={TEXT_LINK}>
+              Autenticidad y garantía
+            </Link>
+            <Link href="/sobre-nosotros" className={TEXT_LINK}>
+              Quiénes somos
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <ReviewsSection data={reviews} className="border-t" />
 
       {sold.length >= 3 && (
         <section aria-labelledby="vendidos-titulo" className="border-t">
-          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 id="vendidos-titulo" className="font-serif text-2xl md:text-3xl">
-                  Vendidos recientemente
-                </h2>
-                <p className="mt-2 max-w-xl text-base text-muted-foreground">
-                  Algunas piezas que ya encontraron dueño. Si buscás algo parecido, escribinos y lo buscamos.
-                </p>
-              </div>
-            </div>
-            <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-6 md:gap-5">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+            <h2 id="vendidos-titulo" className="font-serif text-2xl md:text-3xl">
+              Vendidos recientemente
+            </h2>
+            <p className="mt-2 max-w-xl text-base text-muted-foreground">
+              Algunas piezas que ya encontraron dueño. Si buscás algo parecido, escribinos y lo
+              buscamos.
+            </p>
+            <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-6 md:gap-5">
               {sold.map((item) => {
                 const url = productImageUrl(item.cover_image_path);
                 return (
@@ -268,15 +245,12 @@ export default async function HomePage() {
                           fill
                           loading="lazy"
                           sizes="(max-width: 640px) 33vw, 16vw"
-                          className="object-cover grayscale-[40%]"
+                          className="object-cover opacity-80 grayscale-[40%]"
                         />
                       )}
-                      <span className="absolute left-1.5 top-1.5 rounded-sm bg-background/95 px-1.5 py-0.5 text-[0.65rem] font-medium uppercase tracking-wider">
-                        Vendido
-                      </span>
                     </div>
-                    <p className="mt-1.5 line-clamp-2 text-xs leading-snug text-muted-foreground sm:text-sm">
-                      {item.name}
+                    <p className="mt-2 line-clamp-2 text-xs leading-snug text-muted-foreground sm:text-sm">
+                      <span className="uppercase tracking-wider">Vendido</span> · {item.name}
                     </p>
                   </li>
                 );
@@ -286,101 +260,51 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className="border-y bg-secondary/60">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 md:py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="font-serif text-2xl leading-tight md:text-3xl">
-              Comprar un reloj usado, sin dudas
-            </h2>
-            <Link
-              href="/autenticidad-y-garantia"
-              className="inline-flex items-center gap-1.5 text-sm underline decoration-gold underline-offset-8 hover:text-gold-deep md:text-base"
-            >
-              Autenticidad y garantía
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          </div>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-3 sm:gap-8">
-            {STEPS.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex gap-4">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/40 bg-background text-gold-deep">
-                  <Icon className="h-5 w-5" strokeWidth={1.5} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="font-medium">{title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-7xl gap-6 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">
-        <div className="flex flex-col justify-between gap-8 border p-7 md:p-10">
+      <section className="border-t">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-16 md:py-20">
           <div>
             <h2 className="font-serif text-2xl leading-tight md:text-3xl">
               ¿Buscás un modelo en particular?
             </h2>
             <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
-              Escribinos qué reloj buscás y tu presupuesto. Te respondemos personalmente y, si no
-              lo tenemos, podemos conseguirlo.
+              Contanos qué reloj buscás y tu presupuesto. Te respondemos personalmente y, si no lo
+              tenemos, podemos conseguirlo.
             </p>
-            {settings.address && (
-              <p className="mt-4 flex items-start gap-2 text-base">
-                <MapPin className="mt-1 h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
-                {settings.address}
-              </p>
-            )}
+            <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+              {instagramUsername && (
+                <a
+                  href={instagramDmUrl(instagramUsername)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={PRIMARY_BUTTON}
+                >
+                  <Instagram className="h-4 w-4" aria-hidden="true" />
+                  Escribir por Instagram
+                </a>
+              )}
+              {settings.whatsappNumber && (
+                <a
+                  href={`https://wa.me/${settings.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={TEXT_LINK}
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            {instagramUsername && (
-              <a
-                href={instagramDmUrl(instagramUsername)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-13 items-center gap-2 rounded-sm bg-primary px-6 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-              >
-                <Instagram className="h-4 w-4" aria-hidden="true" />
-                Escribir por Instagram
-              </a>
-            )}
-            {settings.whatsappNumber && (
-              <a
-                href={`https://wa.me/${settings.whatsappNumber}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-13 items-center gap-2 rounded-sm border px-6 text-base font-medium transition-colors hover:border-foreground"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                WhatsApp
-              </a>
-            )}
-            <Link
-              href="/contacto"
-              className="inline-flex h-13 items-center px-2 text-base underline decoration-gold underline-offset-8 hover:text-gold-deep"
-            >
-              Otras formas de contacto
-            </Link>
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between gap-8 bg-primary p-7 text-primary-foreground md:p-10">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-soft">
-              También compramos
-            </p>
-            <h2 className="mt-3 font-serif text-2xl leading-tight md:text-3xl">
-              ¿Tenés un reloj para vender?
-            </h2>
-            <p className="mt-3 max-w-md text-base leading-relaxed text-primary-foreground/80">
+          <div className="md:border-l md:pl-16">
+            <h2 className="font-serif text-2xl leading-tight md:text-3xl">¿Querés vender tu reloj?</h2>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
               Contanos la marca, el modelo y el estado. Lo evaluamos y te respondemos personalmente.
             </p>
+            <Link href="/vende-tu-reloj" className={`${TEXT_LINK} mt-6 text-base`}>
+              Vender tu reloj
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
           </div>
-          <Link href="/vende-tu-reloj" className={`${LIGHT_BUTTON} w-fit`}>
-            Vendé tu reloj
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
         </div>
       </section>
     </>

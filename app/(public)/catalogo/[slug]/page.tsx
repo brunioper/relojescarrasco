@@ -280,16 +280,16 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             <h1 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">{product.name}</h1>
             {subtitle && <p className="mt-2 text-base text-muted-foreground">{subtitle}</p>}
             {highlights.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Lo principal">
-                {highlights.map((item) => (
-                  <li
-                    key={item}
-                    className={`rounded-full border px-3 py-1 text-sm ${item.startsWith("Vintage") || item === "Caja y papeles" ? "border-gold/60 bg-gold-soft/40 text-foreground" : "text-muted-foreground"}`}
-                  >
-                    {item}
-                  </li>
+              <p className="mt-3 text-base text-muted-foreground" aria-label="Lo principal">
+                {highlights.map((item, i) => (
+                  <span key={item}>
+                    {i > 0 && <span aria-hidden="true"> · </span>}
+                    <span className={item.startsWith("Vintage") || item === "Caja y papeles" ? "text-gold-deep" : undefined}>
+                      {item}
+                    </span>
+                  </span>
                 ))}
-              </ul>
+              </p>
             )}
 
             <div className="mt-5">
