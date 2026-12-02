@@ -4,6 +4,7 @@ import { SearchX } from "lucide-react";
 import { ProductCard } from "@/components/products/product-card";
 import { CatalogueFilters } from "@/components/public/catalogue-filters";
 import { TrustPoints } from "@/components/public/trust-points";
+import { WishForm } from "@/components/public/wish-form";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { fetchCataloguePage, fetchCatalogueFacets, fetchSoldProducts } from "@/services/catalogue";
@@ -109,10 +110,12 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
             <Button asChild size="lg">
               <Link href="/catalogo">Ver todo el catálogo</Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href="/contacto">Pedir un modelo</Link>
-            </Button>
           </div>
+          {filters.category !== "accesorio" && (
+            <div className="w-full max-w-2xl">
+              <WishForm defaultBrand={filters.brand} defaultOpen id="avisame-vacio" />
+            </div>
+          )}
         </div>
       ) : (
         <>
@@ -186,6 +189,12 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
             })}
           </ul>
         </section>
+      )}
+
+      {filters.category !== "accesorio" && result.products.length > 0 && (
+        <div className="mt-16">
+          <WishForm defaultBrand={filters.brand} />
+        </div>
       )}
 
       <TrustPoints className="mt-20 border-t pt-12" />

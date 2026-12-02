@@ -173,6 +173,14 @@ export type Database = {
           email: string | null;
           document_id: string | null;
           notes: string | null;
+          instagram_username: string | null;
+          stage: Database["public"]["Enums"]["crm_stage"];
+          interests: string | null;
+          source: string | null;
+          next_follow_up_on: string | null;
+          follow_up_note: string | null;
+          last_contact_at: string | null;
+          phone_key: string | null;
           deleted_at: string | null;
           created_at: string;
           updated_at: string;
@@ -186,6 +194,14 @@ export type Database = {
           email?: string | null;
           document_id?: string | null;
           notes?: string | null;
+          instagram_username?: string | null;
+          stage?: Database["public"]["Enums"]["crm_stage"];
+          interests?: string | null;
+          source?: string | null;
+          next_follow_up_on?: string | null;
+          follow_up_note?: string | null;
+          last_contact_at?: string | null;
+          phone_key?: never;
           deleted_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -199,6 +215,14 @@ export type Database = {
           email?: string | null;
           document_id?: string | null;
           notes?: string | null;
+          instagram_username?: string | null;
+          stage?: Database["public"]["Enums"]["crm_stage"];
+          interests?: string | null;
+          source?: string | null;
+          next_follow_up_on?: string | null;
+          follow_up_note?: string | null;
+          last_contact_at?: string | null;
+          phone_key?: never;
           deleted_at?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -476,6 +500,117 @@ export type Database = {
         };
         Relationships: [];
       };
+      customer_interactions: {
+        Row: {
+          id: string;
+          customer_id: string;
+          kind: Database["public"]["Enums"]["crm_interaction_kind"];
+          body: string;
+          product_id: string | null;
+          occurred_at: string;
+          created_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          customer_id: string;
+          kind?: Database["public"]["Enums"]["crm_interaction_kind"];
+          body: string;
+          product_id?: string | null;
+          occurred_at?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          customer_id?: string;
+          kind?: Database["public"]["Enums"]["crm_interaction_kind"];
+          body?: string;
+          product_id?: string | null;
+          occurred_at?: string;
+          created_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customer_interactions_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "customer_interactions_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      customer_wishes: {
+        Row: {
+          id: string;
+          customer_id: string;
+          brand: string;
+          model: string | null;
+          max_price_usd: number | null;
+          notes: string | null;
+          status: Database["public"]["Enums"]["crm_wish_status"];
+          source: string;
+          notified_product_id: string | null;
+          notified_at: string | null;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          customer_id: string;
+          brand: string;
+          model?: string | null;
+          max_price_usd?: number | null;
+          notes?: string | null;
+          status?: Database["public"]["Enums"]["crm_wish_status"];
+          source?: string;
+          notified_product_id?: string | null;
+          notified_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          customer_id?: string;
+          brand?: string;
+          model?: string | null;
+          max_price_usd?: number | null;
+          notes?: string | null;
+          status?: Database["public"]["Enums"]["crm_wish_status"];
+          source?: string;
+          notified_product_id?: string | null;
+          notified_at?: string | null;
+          created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "customer_wishes_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "customer_wishes_notified_product_id_fkey";
+            columns: ["notified_product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       video_projects: {
         Row: {
           id: string;
@@ -551,6 +686,7 @@ export type Database = {
           shipping_address: string | null;
           payment_method: string;
           status: Database["public"]["Enums"]["order_request_status"];
+          customer_id: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -565,6 +701,7 @@ export type Database = {
           shipping_address?: string | null;
           payment_method?: string;
           status?: Database["public"]["Enums"]["order_request_status"];
+          customer_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -579,6 +716,7 @@ export type Database = {
           shipping_address?: string | null;
           payment_method?: string;
           status?: Database["public"]["Enums"]["order_request_status"];
+          customer_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -588,6 +726,13 @@ export type Database = {
             columns: ["product_id"];
             isOneToOne: false;
             referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "order_requests_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
             referencedColumns: ["id"];
           },
         ];
@@ -1496,6 +1641,22 @@ export type Database = {
         };
         Returns: string;
       };
+      create_wish_request: {
+        Args: {
+          p_full_name: string;
+          p_phone: string | null;
+          p_instagram_username: string | null;
+          p_brand: string;
+          p_model: string | null;
+          p_max_price_usd: number | null;
+          p_notes: string | null;
+        };
+        Returns: string;
+      };
+      crm_phone_key: {
+        Args: { p_phone: string | null };
+        Returns: string | null;
+      };
       create_order_request: {
         Args: {
           p_product_id: string;
@@ -1635,6 +1796,17 @@ export type Database = {
         | "transferencia_salida"
         | "ajuste_positivo"
         | "ajuste_negativo";
+      crm_interaction_kind:
+        | "nota"
+        | "consulta"
+        | "mensaje"
+        | "llamada"
+        | "visita"
+        | "pedido"
+        | "venta"
+        | "aviso";
+      crm_stage: "nuevo" | "conversando" | "negociando" | "cliente" | "inactivo";
+      crm_wish_status: "activo" | "avisado" | "cerrado";
       currency_code: "USD" | "UYU";
       expense_category_kind: "costo_producto" | "gasto_general" | "gasto_venta";
       movement_type: "automatico" | "manual" | "cuarzo" | "solar" | "otro";
@@ -1704,3 +1876,9 @@ export type InstagramImportStatus =
 export type InstagramImport = Tables<"instagram_imports">;
 export type VideoProjectStatus = "borrador" | "en_cola" | "procesando" | "listo" | "error";
 export type VideoProject = Tables<"video_projects">;
+export type Customer = Tables<"customers">;
+export type CrmStage = Enums<"crm_stage">;
+export type CrmInteractionKind = Enums<"crm_interaction_kind">;
+export type CrmWishStatus = Enums<"crm_wish_status">;
+export type CustomerInteraction = Tables<"customer_interactions">;
+export type CustomerWish = Tables<"customer_wishes">;

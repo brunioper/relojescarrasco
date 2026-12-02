@@ -3,7 +3,9 @@
 import { createAnonClient } from "@/lib/supabase/server";
 import { fail, ok, safeErrorMessage, type ActionResult } from "@/lib/action-result";
 import { orderRequestSchema } from "@/lib/validation/schemas";
-import { sendOrderNotificationEmail } from "@/services/email";
+import { sendOrderNotificationEmail, sendWishNotificationEmail } from "@/services/email";
+import { wishRequestSchema } from "@/lib/crm";
+import { siteUrl } from "@/lib/site";
 
 /**
  * Server Action pública (sin sesión): crea un pedido desde la ficha
@@ -50,4 +52,51 @@ export async function createOrderRequestAction(
   });
 
   return ok({ id: data as string });
+}
+
+/**
+ * Server Action pública: "Avisame cuando llegue un [modelo]". Igual que
+ * los pedidos, usa el cliente ANÓNIMO y escribe solo vía la RPC
+ * create_wish_request (SECURITY DEFINER), que valida y frena abusos.
+ */
+export async function createWishRequestAction(input: unknown): Promise<ActionResult<null>> {
+  const parsed = wishRequestSchema.safeParse(input);
+  if (!parsed.success) {
+    return fail(parsed.error.issues[0]?.message ?? "Revisá los datos.", parsed.error.flatten().fieldErrors);
+  }
+  const data = parsed.data;
+  if (data.website) return ok(null); // Honeypot: bot.
+  if (!data.phone && !data.instagram_username) {
+    return fail("Dejanos un teléfono o tu usuario de Instagram para avisarte.");
+  }
+
+  const supabase = createAnonClient();
+  const { error } = await supabase.rpc("create_wish_request", {
+    p_full_name: data.full_name,
+    p_phone: data.phone,
+    p_instagram_username: data.instagram_username,
+    p_brand: data.brand,
+    p_model: data.model,
+    p_max_price_usd: data.max_price_usd,
+    p_notes: data.notes,
+  });
+  if (error) {
+    // Si la Etapa 4 no está aplicada todavía, la función no existe.
+    if (error.code === "PGRST202" || error.code === "42883") {
+      return fail("Por ahora no podemos guardar avisos desde el sitio. Escribinos por Instagram y te avisamos.");
+    }
+    return fail(safeErrorMessage(error));
+  }
+
+  await sendWishNotificationEmail({
+    fullName: data.full_name,
+    phone: data.phone,
+    instagramUsername: data.instagram_username,
+    brand: data.brand,
+    model: data.model,
+    maxPriceUsd: data.max_price_usd,
+    notes: data.notes,
+    adminUrl: `${siteUrl()}/admin/clientes`,
+  });
+  return ok(null);
 }

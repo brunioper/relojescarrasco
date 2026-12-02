@@ -19,6 +19,10 @@ const STAGES = [
     migration: "supabase/migrations/20261117000002_video_studio.sql",
   },
   {
+    production: "supabase/produccion/etapa-4-crm.sql",
+    migration: "supabase/migrations/20261123000001_crm.sql",
+  },
+  {
     production: "supabase/produccion/resenas.sql",
     migration: "supabase/migrations/20261201000001_public_reviews.sql",
   },
