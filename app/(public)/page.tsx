@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HOME_DESCRIPTION, HOME_TITLE, brandPath } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from "lucide-react";
@@ -29,7 +30,10 @@ import { soldToShow } from "@/lib/business-facts";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
+  openGraph: { title: HOME_TITLE, description: HOME_DESCRIPTION },
 };
 
 /** Las promesas del negocio (confirmadas por el dueño), como índices de una esfera. */
@@ -202,7 +206,7 @@ export default async function HomePage() {
 
           <div className="rise rise-3 relative flex max-w-md flex-col lg:col-span-7 lg:row-start-2 lg:mt-10 lg:self-start">
             <p className="order-2 mt-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base lg:order-none lg:mt-0 lg:text-lg">
-              Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
+              Nuevos, usados y vintage, con garantía. Los ves en persona en Carrasco o te los enviamos a todo el país.
             </p>
             <div className="order-1 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:order-none lg:mt-7">
               <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
@@ -272,7 +276,7 @@ export default async function HomePage() {
                 {[...brands, ...brands].map((brand, i) => (
                   <li key={`${brand}-${i}`} aria-hidden={i >= brands.length ? true : undefined}>
                     <Link
-                      href={`/catalogo?marca=${encodeURIComponent(brand)}`}
+                      href={brandPath(brand)}
                       tabIndex={i >= brands.length ? -1 : undefined}
                       className="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
                     >

@@ -11,6 +11,7 @@ import { productImageUrl } from "@/lib/storage";
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { parseCatalogueParams } from "@/lib/catalogue-params";
 import { CURRENCY_DISCLAIMER } from "@/lib/formatting/currency";
+import { brandDescription, brandPath, brandTitle } from "@/lib/seo";
 
 export const revalidate = 120;
 
@@ -34,12 +35,13 @@ export async function generateMetadata({
 
   const brand = filters.brand;
   return {
-    title: brand ? `Relojes ${brand} en Uruguay` : "Relojes suizos nuevos y usados en Uruguay",
+    title: brand ? brandTitle(brand) : "Catálogo de relojes en Uruguay: usados, vintage y nuevos",
     description: brand
-      ? `Relojes ${brand} originales disponibles en Relojes Carrasco, Montevideo. Autenticidad verificada, garantía y local en Carrasco.`
-      : "Catálogo de relojes suizos nuevos y usados en Montevideo: autenticidad verificada, garantía y local en Carrasco. Precios en dólares.",
+      ? brandDescription(brand, 0)
+      : "Todos los relojes disponibles en Montevideo: Omega, Rolex, TAG Heuer, Seiko y más. Originales, revisados uno por uno y con garantía por escrito. Envíos a todo el país.",
+    // Con marca, la página que cuenta para Google es /relojes/<marca>.
     alternates: {
-      canonical: brand ? `/catalogo?marca=${encodeURIComponent(brand)}` : "/catalogo",
+      canonical: brand ? brandPath(brand) : "/catalogo",
     },
   };
 }

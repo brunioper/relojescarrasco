@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, ChevronDown, Eye, Minus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Eye, Minus, ShieldCheck, Truck } from "lucide-react";
+import { brandPath } from "@/lib/seo";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 130);
-  const description = `${product.name} en venta en Montevideo: ${formatUsd(product.price_usd)}.${
+  const description = `${product.name} en venta en Montevideo, Uruguay: ${formatUsd(product.price_usd)}. Envíos a todo el país.${
     summary ? ` ${summary}` : ""
   }`;
   const image = productImageUrl(product.cover_image_path);
@@ -219,6 +220,11 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           ? "https://schema.org/NewCondition"
           : "https://schema.org/UsedCondition",
       seller: { "@type": "Organization", name: settings.businessName },
+      // Envíos a todo Uruguay (confirmado por el negocio; costo y plazo se coordinan).
+      shippingDetails: {
+        "@type": "OfferShippingDetails",
+        shippingDestination: { "@type": "DefinedRegion", addressCountry: "UY" },
+      },
     },
   };
 
@@ -231,7 +237,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         "@type": "ListItem",
         position: 2,
         name: product.brand,
-        item: `${base}/catalogo?marca=${encodeURIComponent(product.brand)}`,
+        item: `${base}${brandPath(product.brand)}`,
       },
       { "@type": "ListItem", position: 3, name: product.name, item: productUrl },
     ],
@@ -369,6 +375,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   <ShieldCheck className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
                   Autenticidad verificada y garantía por escrito.
                 </li>
+                <li className="flex items-center gap-2">
+                  <Truck className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Envíos a todo el país.
+                </li>
               </ul>
               <p className="text-sm text-muted-foreground">
                 {showInquiry && variants.length === 0
@@ -470,7 +480,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   Comprá con tranquilidad
                 </h2>
                 <div className="mt-3 divide-y border-y">
-                  {BUYER_FAQ.slice(0, 3).map((item) => (
+                  {BUYER_FAQ.slice(0, 4).map((item) => (
                     <details key={item.q} className="group py-1">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-base font-medium [&::-webkit-details-marker]:hidden">
                         {item.q}

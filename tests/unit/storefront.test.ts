@@ -239,3 +239,17 @@ describe("Validación de consultas", () => {
     expect(inquirySchema.safeParse({ kind: "spam", name: "Ana", phone: "099 123 456" }).success).toBe(false);
   });
 });
+
+describe("SEO: páginas por marca", () => {
+  it("arma URLs limpias para cada marca", async () => {
+    const { brandSlug, brandPath, brandTitle, brandDescription } = await import("@/lib/seo");
+    expect(brandSlug("TAG Heuer")).toBe("tag-heuer");
+    expect(brandSlug("Patek Philippe")).toBe("patek-philippe");
+    expect(brandSlug("Universal Genève")).toBe("universal-geneve");
+    expect(brandSlug("A. Lange & Söhne")).toBe("a-lange-y-sohne");
+    expect(brandPath("Omega")).toBe("/relojes/omega");
+    expect(brandTitle("Rolex")).toBe("Relojes Rolex en Uruguay");
+    expect(brandDescription("Omega", 3)).toContain("3 relojes Omega disponibles");
+    expect(brandDescription("Omega", 0)).toContain("todo Uruguay");
+  });
+});

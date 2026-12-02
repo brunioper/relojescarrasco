@@ -8,6 +8,8 @@ import { LogoMark } from "@/components/brand/logo-mark";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { PageChrome } from "@/components/public/page-chrome";
 import { siteUrl } from "@/lib/site";
+import { HOME_DESCRIPTION, SHIPPING_LINE, brandPath } from "@/lib/seo";
+import { fetchBrandIndex } from "@/services/catalogue";
 
 const NAV_LINKS = [
   { href: "/catalogo", label: "Catálogo" },
@@ -18,7 +20,8 @@ const NAV_LINKS = [
 ] as const;
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getPublicSettings();
+  const [settings, brandIndex] = await Promise.all([getPublicSettings(), fetchBrandIndex()]);
+  const footerBrands = brandIndex.slice(0, 10);
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
   const base = siteUrl(settings.siteUrl);
 
@@ -30,7 +33,6 @@ export default async function PublicLayout({ children }: { children: React.React
     url: base,
     logo: `${base}/logo.png`,
     image: `${base}/logo.png`,
-    ...(settings.seoDescription ? { description: settings.seoDescription } : {}),
     address: {
       "@type": "PostalAddress",
       ...(settings.address ? { streetAddress: settings.address } : {}),
@@ -38,7 +40,8 @@ export default async function PublicLayout({ children }: { children: React.React
       addressRegion: "Montevideo",
       addressCountry: "UY",
     },
-    areaServed: "UY",
+    areaServed: { "@type": "Country", name: "Uruguay" },
+    description: settings.seoDescription || HOME_DESCRIPTION,
     currenciesAccepted: "USD, UYU",
     ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
     ...(settings.whatsappNumber ? { telephone: `+${settings.whatsappNumber}` } : {}),
@@ -145,7 +148,7 @@ export default async function PublicLayout({ children }: { children: React.React
       </main>
 
       <footer className="border-t bg-primary text-primary-foreground">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-3">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="font-serif text-xl">{settings.businessName}</p>
             {settings.footerText && (
@@ -159,6 +162,34 @@ export default async function PublicLayout({ children }: { children: React.React
                 {settings.address}
               </p>
             )}
+            <p className="mt-3 text-base text-primary-foreground/75">
+              Carrasco, Montevideo. {SHIPPING_LINE}.
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
+              Relojes por marca
+            </p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-base lg:grid-cols-1">
+              {footerBrands.map((b) => (
+                <li key={b.slug}>
+                  <Link
+                    href={brandPath(b.brand)}
+                    className="text-primary-foreground/75 hover:text-primary-foreground hover:underline"
+                  >
+                    {b.brand}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href="/relojes-vintage"
+                  className="text-primary-foreground/75 hover:text-primary-foreground hover:underline"
+                >
+                  Relojes vintage
+                </Link>
+              </li>
+            </ul>
           </div>
           <div>
             <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
