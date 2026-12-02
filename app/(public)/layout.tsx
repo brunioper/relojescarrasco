@@ -159,7 +159,7 @@ export default async function PublicLayout({ children }: { children: React.React
             )}
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary-foreground/80">
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
               Navegación
             </p>
             <ul className="mt-4 space-y-2.5 text-base">
@@ -192,7 +192,7 @@ export default async function PublicLayout({ children }: { children: React.React
             </ul>
           </div>
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary-foreground/80">
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
               Contacto
             </p>
             <ul className="mt-4 space-y-2.5 text-base">
@@ -235,11 +235,18 @@ export default async function PublicLayout({ children }: { children: React.React
             </ul>
           </div>
         </div>
+        {/* Logotipo tipográfico de ancho completo y línea de micrografía. */}
+        <div className="mx-auto max-w-7xl overflow-hidden px-4 sm:px-6" aria-hidden="true">
+          <p className="whitespace-nowrap pb-[0.16em] font-serif text-[13vw] leading-[0.9] tracking-[-0.06em] text-primary-foreground/90 xl:text-[10.8rem]">
+            {settings.businessName}
+          </p>
+        </div>
         <div className="border-t border-primary-foreground/10">
-          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
-            <p className="text-sm text-primary-foreground/60">
-              © {new Date().getFullYear()} {settings.businessName}. Todos los derechos reservados.
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-primary-foreground/55 sm:px-6">
+            <p>
+              © {new Date().getFullYear()} {settings.businessName}
             </p>
+            <p className="tabular">Carrasco, Montevideo · 34°53′ S — 56°03′ O</p>
           </div>
         </div>
       </footer>

@@ -125,7 +125,7 @@ export function ReviewTeaser({ data, className }: { data: ReviewsData; className
           <span className="text-muted-foreground">Reseña de un cliente</span>
         )}
       </div>
-      <blockquote className="mt-2 font-serif text-base italic leading-relaxed text-foreground">
+      <blockquote className="mt-2 text-base leading-relaxed text-foreground">
         “{review.text}”
       </blockquote>
       <figcaption className="mt-1 text-sm text-muted-foreground">

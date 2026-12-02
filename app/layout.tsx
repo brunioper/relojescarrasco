@@ -1,23 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Geist_Mono, Inter_Tight } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { getPublicSettings } from "@/services/settings";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Tipografía: serif editorial para títulos, sans precisa para el texto y
-// mono para datos técnicos (referencias, medidas, precios), como en una esfera.
-const sans = Geist({
+// Tipografía suiza: una grotesca tipo Helvetica (Inter Tight) para todo y
+// una mono para la "micrografía" (referencias, medidas, índices), como la
+// impresión fina de una esfera.
+const sans = Inter_Tight({
   subsets: ["latin"],
-  variable: "--font-geist",
-  display: "swap",
-});
-
-const display = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument",
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
@@ -57,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-UY" className={`${sans.variable} ${display.variable} ${mono.variable}`}>
+    <html lang="es-UY" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-dvh font-sans">
         {children}
         <Toaster />

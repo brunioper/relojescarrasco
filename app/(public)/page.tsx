@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from "lucide-react
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
+import { MinuteTrack, RegMarks } from "@/components/public/micro";
 import { formatRating, reviewsSummary } from "@/lib/reviews";
 import { getPublicReviews } from "@/services/reviews";
 import {
@@ -82,6 +83,7 @@ export default async function HomePage() {
           <span>
             <span className="hidden sm:inline">Carrasco · </span>Montevideo
           </span>
+          <span className="hidden tabular md:inline">34°53′ S — 56°03′ O</span>
           {facets.watchCount > 0 && (
             <span className="tabular">
               {facets.watchCount} {facets.watchCount === 1 ? "reloj disponible" : "relojes disponibles"}
@@ -91,11 +93,12 @@ export default async function HomePage() {
 
         <div className="grid items-center gap-10 pb-8 pt-6 md:pb-16 md:pt-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-7">
-            <h1 className="rise rise-1 font-serif text-[2.75rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem] xl:text-[6rem]">
+            <h1 className="rise rise-1 font-serif text-[2.55rem] leading-[0.98] sm:text-6xl lg:text-[3.9rem] xl:text-[4.3rem]">
               Relojes originales,
               <br />
-              <em className="italic text-muted-foreground">revisados uno por uno.</em>
+              <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
             </h1>
+            <MinuteTrack className="rise rise-2 mt-9 hidden max-w-xl sm:block" />
 
             <div className="rise rise-2 mt-5 max-w-md md:mt-10">
               <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -130,6 +133,8 @@ export default async function HomePage() {
               href={`/catalogo/${hero.slug}`}
               className="rise rise-3 group hidden focus-visible:outline-none lg:col-span-5 lg:block"
             >
+              <div className="relative">
+              <RegMarks />
               <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                 <Image
                   src={heroImage}
@@ -140,10 +145,11 @@ export default async function HomePage() {
                   className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
                 />
               </div>
+              </div>
               <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
                 <div>
                   <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
-                    N° 01 — Destacado · {hero.brand}
+                    Fig. 01 — Destacado · {hero.brand}
                   </p>
                   <p className="mt-1 font-serif text-2xl leading-tight">{hero.name}</p>
                   {heroHighlights.length > 0 && (
@@ -215,6 +221,7 @@ export default async function HomePage() {
                   catalogueRate={rate}
                   showUyu={settings.showUyuConversion}
                   priority={i < 2}
+                  index={i + 1}
                 />
               </div>
             ))}
@@ -238,7 +245,7 @@ export default async function HomePage() {
           </p>
           <p className="reveal mt-8 max-w-5xl font-serif text-[2.4rem] leading-[1.02] md:text-7xl">
             Preferimos vender menos relojes,{" "}
-            <em className="italic text-primary-foreground/60">pero venderlos bien.</em>
+            <span className="text-primary-foreground/55">pero venderlos bien.</span>
           </p>
           <div className="mt-12 grid gap-10 border-t border-primary-foreground/15 pt-8 md:grid-cols-3 md:gap-12">
             {[

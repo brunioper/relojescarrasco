@@ -12,11 +12,14 @@ export function ProductCard({
   catalogueRate,
   showUyu,
   priority = false,
+  index,
 }: {
   product: CatalogueCard;
   catalogueRate: number | null;
   showUyu: boolean;
   priority?: boolean;
+  /** Número de orden en la grilla (micrografía: "01", "02"…). */
+  index?: number;
 }) {
   const imageUrl = productImageUrl(product.cover_image_path);
   const title = `${product.brand} ${product.model}`.trim();
@@ -74,10 +77,15 @@ export function ProductCard({
         </span>
       </div>
       <div className="flex flex-1 flex-col pt-4">
-        <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
-          {product.brand}
+        <p className="flex items-baseline justify-between gap-3 font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
+          <span>{product.brand}</span>
+          {index !== undefined && (
+            <span aria-hidden="true" className="tabular text-[0.6rem] tracking-[0.1em] text-muted-foreground/70">
+              {String(index).padStart(2, "0")}
+            </span>
+          )}
         </p>
-        <h3 className="mt-1.5 font-serif text-xl leading-[1.15] text-foreground md:text-[1.4rem]">
+        <h3 className="mt-1.5 font-serif text-lg leading-[1.15] text-foreground md:text-xl">
           {product.name}
         </h3>
         {details && (
