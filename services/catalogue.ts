@@ -187,6 +187,25 @@ export async function fetchFeaturedProducts(limit = 4): Promise<CatalogueCard[]>
   return presentAll(data as CatalogueCard[]);
 }
 
+/**
+ * Reloj de la portada (pedido del dueño, 2026-12-02): el SEGUNDO reloj
+ * disponible de mayor valor, con foto. Si hay uno solo, ese. Así la
+ * portada no depende de cuál fue el último que se subió.
+ */
+export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
+  const supabase = createAnonClient();
+  const { data } = await supabase
+    .from("public_catalogue_products")
+    .select(SELECT_CARD_COLUMNS)
+    .eq("category", "reloj")
+    .eq("status", "disponible")
+    .not("cover_image_path", "is", null)
+    .order("price_usd", { ascending: false })
+    .limit(2);
+  const rows = presentAll((data ?? []) as CatalogueCard[]);
+  return rows[1] ?? rows[0] ?? null;
+}
+
 export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
   const supabase = createAnonClient();
   const { data } = await supabase
@@ -311,6 +330,19 @@ export async function fetchSoldProducts(limit = 8): Promise<SoldCard[]> {
     .limit(limit);
   if (error) return [];
   return presentAll(data as SoldCard[]);
+}
+
+/**
+ * Cantidad de relojes vendidos registrados en el panel (dato real, para la
+ * portada). Es un mínimo: solo cuenta las ventas cargadas. 0 si falla.
+ */
+export async function fetchSoldCount(): Promise<number> {
+  const supabase = createAnonClient();
+  const { count, error } = await supabase
+    .from("public_sold_products")
+    .select("id", { count: "exact", head: true });
+  if (error || count === null) return 0;
+  return count;
 }
 
 /** Correas compatibles con la marca de un reloj (venta cruzada en la ficha). */

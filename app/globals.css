@@ -5,42 +5,45 @@
 
 /*
  * Relojes Carrasco — identidad visual.
- * Elegante, clásica, sobria: paleta neutra cálida con acento dorado
- * discreto, tipografía serif para títulos.
+ * Minimalista y editorial, como una esfera: blanco, tinta casi negra,
+ * grises precisos y un único acento champagne (estrellas y subrayados).
+ * TODOS los colores del sitio salen de acá: para cambiar la paleta,
+ * cambiar solo estas variables.
  */
 :root {
-  --background: oklch(0.985 0.004 85);
-  --foreground: oklch(0.235 0.012 75);
+  --background: oklch(0.99 0 0);
+  --foreground: oklch(0.19 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.012 75);
+  --card-foreground: oklch(0.19 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.012 75);
-  --primary: oklch(0.29 0.015 75);
-  --primary-foreground: oklch(0.98 0.004 85);
-  --secondary: oklch(0.955 0.006 80);
-  --secondary-foreground: oklch(0.29 0.015 75);
-  --muted: oklch(0.955 0.006 80);
-  --muted-foreground: oklch(0.44 0.012 75);
-  --accent: oklch(0.93 0.02 80);
-  --accent-foreground: oklch(0.32 0.03 75);
-  --gold: oklch(0.62 0.09 80);
-  /* Dorado oscuro: para TEXTO sobre fondo claro (contraste AA). */
-  --gold-deep: oklch(0.45 0.075 75);
-  /* Dorado claro: para TEXTO sobre el fondo oscuro de la marca. */
-  --gold-soft: oklch(0.84 0.07 85);
+  --popover-foreground: oklch(0.19 0 0);
+  --primary: oklch(0.19 0 0);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.965 0 0);
+  --secondary-foreground: oklch(0.19 0 0);
+  --muted: oklch(0.955 0 0);
+  --muted-foreground: oklch(0.47 0 0);
+  --accent: oklch(0.95 0 0);
+  --accent-foreground: oklch(0.19 0 0);
+  /* Acento champagne: estrellas, subrayados y detalles (no para texto chico). */
+  --gold: oklch(0.73 0.07 82);
+  /* Acento oscuro: para TEXTO sobre fondo claro (contraste AA). */
+  --gold-deep: oklch(0.43 0.035 80);
+  /* Acento claro: para TEXTO sobre fondo oscuro. */
+  --gold-soft: oklch(0.88 0.04 85);
   --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.9 0.008 80);
-  --input: oklch(0.9 0.008 80);
-  --ring: oklch(0.62 0.09 80);
+  --border: oklch(0.915 0 0);
+  --input: oklch(0.88 0 0);
+  --ring: oklch(0.19 0 0);
   --chart-1: oklch(0.55 0.1 80);
   --chart-2: oklch(0.45 0.08 150);
   --chart-3: oklch(0.5 0.1 250);
   --chart-4: oklch(0.6 0.12 40);
   --chart-5: oklch(0.55 0.05 320);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.25 0.012 75);
-  --sidebar-foreground: oklch(0.95 0.005 85);
+  --radius: 0.375rem;
+  --sidebar: oklch(0.19 0 0);
+  --sidebar-foreground: oklch(0.96 0 0);
 }
 
 .dark {
@@ -97,8 +100,10 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* Los títulos usan la misma grotesca (estilo suizo): "font-serif" = títulos. */
+  --font-serif: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
@@ -111,13 +116,21 @@
   h1, h2, h3 {
     text-wrap: balance;
   }
+  /* Títulos: grotesca apretada, como Helvetica Neue en tamaño grande. */
+  .font-serif {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+  }
+  body {
+    letter-spacing: -0.006em;
+  }
 }
 
 /* Entrada suave de la portada (una sola vez, al cargar). */
 @keyframes rise {
   from {
-    opacity: 0;
-    transform: translateY(14px);
+    opacity: 0.35;
+    transform: translateY(12px);
   }
 }
 .rise {
@@ -135,5 +148,143 @@
 @media (prefers-reduced-motion: reduce) {
   .rise {
     animation: none;
+  }
+}
+
+/* Aparición suave al entrar en pantalla (solo navegadores que lo soportan). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
+
+/* Cinta de marcas que se desplaza sola (se detiene al pasar el mouse). */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    animation: none;
+  }
+}
+
+/* Números tabulares para precios y medidas. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Micrografía (como la impresión fina de una esfera) ───────── */
+
+/* Pista de minutos: 60 marcas, cada 5 una más larga. Hereda el color. */
+.minute-track {
+  height: 12px;
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(100% / 12)),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px calc(100% / 60));
+  background-size:
+    calc(100% - 1px) 100%,
+    calc(100% - 1px) 45%;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
+  box-shadow: inset -1px 0 0 currentColor;
+}
+
+/* ── Movimiento con el scroll (solo CSS; sin soporte o con "reducir
+   movimiento", todo queda quieto y visible) ────────────────────── */
+@keyframes gear-turn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(240deg); }
+}
+@keyframes drift-up {
+  from { transform: translateY(6%); }
+  to { transform: translateY(-6%); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-gear {
+      animation: gear-turn linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .scroll-drift {
+      animation: drift-up linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+/* Segundero que avanza a saltos (60 pasos por minuto). */
+@keyframes tick {
+  to { transform: rotate(360deg); }
+}
+.ticking {
+  animation: tick 60s steps(60) infinite;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticking {
+    animation: none;
+  }
+}
+
+/* Movimiento del encabezado: ruedas lentas y volante oscilando. */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes balance {
+  from { transform: rotate(-38deg); }
+  to { transform: rotate(38deg); }
+}
+.gear-cw-slow { animation: spin 60s linear infinite; }
+.gear-ccw { animation: spin 26s linear infinite reverse; }
+.gear-ccw-fast { animation: spin 16s linear infinite reverse; }
+.movement * { vector-effect: non-scaling-stroke; }
+.balance-wheel { animation: balance 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .gear-cw-slow,
+  .gear-ccw,
+  .gear-ccw-fast,
+  .balance-wheel { animation: none; }
+}
+
+/* Guilloché "Clous de Paris" (el grabado en pirámides de algunas esferas),
+   muy tenue, como fondo de secciones. En el celular, trama más fina. */
+.guilloche {
+  background-image:
+    repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.022) 0 1px, transparent 1px 18px),
+    repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.022) 0 1px, transparent 1px 18px);
+}
+
+/* Superficies del navegador en la paleta de la marca. */
+::selection {
+  background: var(--foreground);
+  color: var(--background);
+}
+html {
+  accent-color: var(--foreground);
+  caret-color: var(--foreground);
+}
+/* En el celular las diagonales finas hacen "moiré" (vibran al scrollear):
+   ahí va una retícula de puntos, nítida en cualquier pantalla. */
+@media (max-width: 640px) {
+  .guilloche {
+    background-image: radial-gradient(circle, oklch(0.19 0 0 / 0.11) 0.75px, transparent 1.1px);
+    background-size: 14px 14px;
   }
 }

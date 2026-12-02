@@ -163,6 +163,9 @@ describe("mensaje de consulta por un producto", () => {
     expect(instagramUsernameFromUrl("https://ejemplo.com/relojes_carrasco")).toBeNull();
     expect(instagramUsernameFromUrl("")).toBeNull();
     expect(instagramDmUrl("relojes_carrasco")).toBe("https://ig.me/m/relojes_carrasco");
+    expect(instagramDmUrl("relojes_carrasco", "Hola, ¿sigue disponible?\nhttps://x.uy/catalogo/a")).toBe(
+      "https://ig.me/m/relojes_carrasco?text=Hola%2C%20%C2%BFsigue%20disponible%3F%0Ahttps%3A%2F%2Fx.uy%2Fcatalogo%2Fa"
+    );
   });
 });
 
@@ -202,5 +205,37 @@ describe("formulario «Vendé tu reloj»", () => {
         "Les envío las fotos a continuación.",
       ].join("\n")
     );
+  });
+});
+
+describe("WhatsApp de las consultas", () => {
+  it("convierte celulares uruguayos al formato de wa.me", async () => {
+    const { toWhatsAppNumber, isPlausiblePhone, whatsAppChatUrl } = await import("@/lib/phone");
+    expect(toWhatsAppNumber("099 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("99123456")).toBe("59899123456");
+    expect(toWhatsAppNumber("+598 99 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("00598 99 123 456")).toBe("59899123456");
+    expect(toWhatsAppNumber("+54 9 11 2345 6789")).toBe("5491123456789");
+    expect(isPlausiblePhone("099 123 456")).toBe(true);
+    expect(isPlausiblePhone("1234")).toBe(false);
+    expect(whatsAppChatUrl("099123456", "Hola Ana")).toBe("https://wa.me/59899123456?text=Hola%20Ana");
+  });
+
+  it("el mensaje de 'Vendé tu reloj' guardado no promete fotos en el mismo chat", () => {
+    const message = buildSellWatchMessage(
+      { name: "Ana", brand: "Omega", model: "Seamaster", hasBox: true, hasPapers: false },
+      { photosLine: false }
+    );
+    expect(message).not.toContain("fotos");
+  });
+});
+
+describe("Validación de consultas", () => {
+  it("exige nombre y un WhatsApp razonable", async () => {
+    const { inquirySchema } = await import("@/lib/validation/schemas");
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "Ana", phone: "099 123 456" }).success).toBe(true);
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "", phone: "099 123 456" }).success).toBe(false);
+    expect(inquirySchema.safeParse({ kind: "contacto", name: "Ana", phone: "12" }).success).toBe(false);
+    expect(inquirySchema.safeParse({ kind: "spam", name: "Ana", phone: "099 123 456" }).success).toBe(false);
   });
 });

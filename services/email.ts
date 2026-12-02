@@ -98,3 +98,53 @@ export async function sendInstagramDigestEmail(summary: {
     });
   }
 }
+
+const INQUIRY_SUBJECT = {
+  reloj: "Consulta por",
+  contacto: "Consulta de",
+  vender: "Quiere vender un reloj:",
+} as const;
+
+/**
+ * Aviso por email de una consulta nueva del sitio. Best-effort, igual
+ * que el aviso de pedidos: la consulta ya quedó en Panel → Consultas.
+ */
+export async function sendInquiryNotificationEmail(details: {
+  kind: "reloj" | "contacto" | "vender";
+  productName: string | null;
+  name: string;
+  phone: string;
+  message: string | null;
+  adminUrl: string;
+}): Promise<void> {
+  const env = serverEnv();
+  if (!env.RESEND_API_KEY || !env.ORDER_NOTIFICATION_EMAIL) return;
+
+  const subject =
+    details.kind === "reloj" && details.productName
+      ? `${INQUIRY_SUBJECT.reloj} ${details.productName}`
+      : `${INQUIRY_SUBJECT[details.kind]} ${details.name}`;
+
+  const lines = [
+    details.productName ? `Reloj: ${details.productName}` : null,
+    `Nombre: ${details.name}`,
+    `WhatsApp: ${details.phone}`,
+    details.message ? `\n${details.message}\n` : null,
+    `Respondela desde ${details.adminUrl}`,
+  ].filter((line) => line !== null);
+
+  try {
+    const resend = new Resend(env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({
+      from: "Relojes Carrasco <onboarding@resend.dev>",
+      to: env.ORDER_NOTIFICATION_EMAIL,
+      subject,
+      text: lines.join("\n"),
+    });
+    if (error) console.error("[email] error enviando aviso de consulta", { message: error.message });
+  } catch (error) {
+    console.error("[email] excepción enviando aviso de consulta", {
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}

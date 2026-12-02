@@ -6,7 +6,7 @@ import { CatalogueFilters } from "@/components/public/catalogue-filters";
 import { TrustPoints } from "@/components/public/trust-points";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
-import { fetchCataloguePage, fetchCatalogueFacets, fetchSoldProducts } from "@/services/catalogue";
+import { fetchCataloguePage, fetchCatalogueFacets, fetchSoldProducts, CATALOGUE_PAGE_SIZE } from "@/services/catalogue";
 import { productImageUrl } from "@/lib/storage";
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { parseCatalogueParams } from "@/lib/catalogue-params";
@@ -75,10 +75,10 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 md:pt-14">
       <header className="mb-5 max-w-2xl md:mb-10">
-        <p className="hidden text-xs font-medium uppercase tracking-[0.22em] text-gold-deep md:block">
+        <p className="hidden font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground md:block">
           Relojes Carrasco · Montevideo
         </p>
-        <h1 className="font-serif text-3xl leading-tight md:mt-3 md:text-5xl">{heading}</h1>
+        <h1 className="font-serif text-[2.6rem] leading-[1] md:mt-3 md:text-7xl">{heading}</h1>
         {settings.catalogueIntro && (
           <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground sm:block md:mt-4">
             {settings.catalogueIntro}
@@ -101,8 +101,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           <div>
             <p className="text-lg font-medium">No encontramos productos con esos filtros</p>
             <p className="mt-2 text-base text-muted-foreground">
-              Probá quitar algún filtro. Si buscás un modelo en particular, escribinos: podemos
-              conseguirlo.
+              Probá quitar algún filtro o ver el catálogo completo.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
@@ -110,7 +109,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
               <Link href="/catalogo">Ver todo el catálogo</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/contacto">Pedir un modelo</Link>
+              <Link href="/contacto">Escribinos</Link>
             </Button>
           </div>
         </div>
@@ -119,16 +118,25 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           <p className="mb-4 text-sm text-muted-foreground md:mb-6" aria-live="polite">
             {result.total} {result.total === 1 ? "producto" : "productos"}
           </p>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 xl:grid-cols-4">
-            {result.products.map((product, i) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                catalogueRate={rate}
-                showUyu={settings.showUyuConversion}
-                priority={i < 4}
-              />
-            ))}
+          <div className="relative isolate">
+            {/* Guilloché "Clous de Paris" muy tenue detrás de la grilla. */}
+            <div
+              aria-hidden="true"
+              className="guilloche pointer-events-none absolute -inset-x-[50vw] -inset-y-10 -z-10 [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_92%,transparent)]"
+            />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-8 md:gap-y-16 xl:grid-cols-4">
+              {result.products.map((product, i) => (
+                <div key={product.id} className="reveal">
+                  <ProductCard
+                    product={product}
+                    catalogueRate={rate}
+                    showUyu={settings.showUyuConversion}
+                    priority={i < 4}
+                    index={(result.page - 1) * CATALOGUE_PAGE_SIZE + i + 1}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
 
           {result.pageCount > 1 && (
@@ -157,8 +165,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
             Vendidos recientemente
           </h2>
           <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-            Algunas de las piezas que pasaron por nuestras manos. Si buscás un modelo parecido,
-            escribinos: podemos conseguirlo.
+            Algunas de las piezas que pasaron por nuestras manos.
           </p>
           <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 md:gap-5 lg:grid-cols-8">
             {sold.map((item) => {

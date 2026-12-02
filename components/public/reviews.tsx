@@ -28,21 +28,23 @@ export function ReviewStars({ rating, className }: { rating: number; className?:
 
 function ReviewCard({ review }: { review: Review }) {
   return (
-    <figure className="flex h-full flex-col justify-between gap-6 border bg-card p-6 md:p-7">
+    <figure className="flex h-full flex-col justify-between gap-8 border-t border-foreground/80 pt-6">
       <div>
         <ReviewStars rating={review.rating} />
-        <blockquote className="mt-4 font-serif text-lg leading-relaxed text-foreground">
+        <blockquote className="mt-4 font-serif text-2xl leading-snug text-foreground">
           “{review.text}”
         </blockquote>
       </div>
-      <figcaption className="border-t pt-4 text-sm">
+      <figcaption className="text-sm">
         <p className="font-medium text-foreground">
           {review.name}
           {review.location && <span className="font-normal text-muted-foreground"> · {review.location}</span>}
         </p>
         <p className="mt-0.5 text-muted-foreground">
           {review.watch ? `${review.watch} · ` : ""}
-          {REVIEW_SOURCE_LABELS[review.source]}, {formatReviewMonth(review.month)}
+          <span className="font-mono text-[0.7rem] uppercase tracking-[0.08em]">
+            {REVIEW_SOURCE_LABELS[review.source]} · {formatReviewMonth(review.month)}
+          </span>
         </p>
       </figcaption>
     </figure>
@@ -71,11 +73,14 @@ export function ReviewsSection({ data, className }: { data: ReviewsData; classNa
 
   return (
     <section id="resenas" aria-labelledby="resenas-titulo" className={cn("scroll-mt-24", className)}>
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
+      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">Clientes</p>
-            <h2 id="resenas-titulo" className="mt-3 font-serif text-2xl leading-tight md:text-4xl">
+            <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
+              <span className="text-foreground">(03)</span>
+              <span className="ml-3">Clientes</span>
+            </p>
+            <h2 id="resenas-titulo" className="mt-4 font-serif text-4xl leading-none md:text-5xl">
               Lo que dicen quienes ya compraron
             </h2>
             {average !== null && (
@@ -89,7 +94,7 @@ export function ReviewsSection({ data, className }: { data: ReviewsData; classNa
           {data.googleUrl && <GoogleLink url={data.googleUrl} className="text-sm md:text-base" />}
         </div>
 
-        <ul className="-mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-6">
+        <ul className="-mx-4 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 lg:gap-10">
           {shown.map((review) => (
             <li key={review.id} className="w-[85%] shrink-0 snap-start sm:w-auto">
               <ReviewCard review={review} />
@@ -120,7 +125,7 @@ export function ReviewTeaser({ data, className }: { data: ReviewsData; className
           <span className="text-muted-foreground">Reseña de un cliente</span>
         )}
       </div>
-      <blockquote className="mt-2 font-serif text-base italic leading-relaxed text-foreground">
+      <blockquote className="mt-2 text-base leading-relaxed text-foreground">
         “{review.text}”
       </blockquote>
       <figcaption className="mt-1 text-sm text-muted-foreground">

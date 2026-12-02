@@ -40,9 +40,9 @@ export function InstagramInquiryButton({
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(message).then(
         () =>
-          toast.success("Copiamos tu consulta", {
-            description: "Pegala en el chat de Instagram que se abrió y enviala.",
-            duration: 8000,
+          toast.success("Tu consulta, con el link del reloj", {
+            description: "Si en Instagram no aparece escrita, mantené apretado el cuadro de texto y pegala: ya la copiamos.",
+            duration: 9000,
           }),
         () => undefined
       );
@@ -51,7 +51,7 @@ export function InstagramInquiryButton({
 
   return (
     <a
-      href={instagramDmUrl(username)}
+      href={instagramDmUrl(username, message)}
       target="_blank"
       rel="noopener noreferrer"
       onClick={handleClick}

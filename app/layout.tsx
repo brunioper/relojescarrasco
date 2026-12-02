@@ -1,25 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Geist_Mono, Inter_Tight } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { getPublicSettings } from "@/services/settings";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const inter = Inter({
+// Tipografía suiza: una grotesca tipo Helvetica (Inter Tight) para todo y
+// una mono para la "micrografía" (referencias, medidas, índices), como la
+// impresión fina de una esfera.
+const sans = Inter_Tight({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-inter-tight",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const mono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-playfair",
+  variable: "--font-geist-mono",
   display: "swap",
 });
 
 // Color de la barra del navegador en el celular, igual al fondo del encabezado.
 export const viewport: Viewport = {
-  themeColor: "#fbfaf7",
+  themeColor: "#fcfcfc",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,7 +50,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-UY" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="es-UY" className={`${sans.variable} ${mono.variable}`}>
       <body className="min-h-dvh font-sans">
         {children}
         <Toaster />

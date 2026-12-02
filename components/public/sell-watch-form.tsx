@@ -1,13 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { Instagram, MessageCircle } from "lucide-react";
-import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { instagramDmUrl } from "@/lib/inquiry";
 import { trackLead } from "@/lib/analytics";
+import { createInquiryAction } from "@/app/(public)/consulta-actions";
+import {
+  ContactFields,
+  Honeypot,
+  InquiryDone,
+  InquiryFallback,
+  SUBMIT,
+} from "@/components/public/inquiry-form";
 import {
   SELL_CONDITIONS,
   buildSellWatchMessage,
@@ -27,13 +33,10 @@ const EMPTY: SellWatchInput = {
   comments: "",
 };
 
-const BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md px-6 text-base font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
-
 /**
- * Formulario "Vendé tu reloj": arma un mensaje ordenado con los datos
- * del reloj y abre Instagram (copiando el mensaje) o WhatsApp (con el
- * mensaje ya cargado). Las fotos se envían en ese mismo chat.
+ * Formulario "Vendé tu reloj": guarda los datos del reloj y el WhatsApp
+ * de la persona en Panel → Consultas. Las fotos se piden después, en la
+ * conversación de WhatsApp (sin copiar y pegar nada).
  */
 export function SellWatchForm({
   instagramUsername,
@@ -43,95 +46,54 @@ export function SellWatchForm({
   whatsappNumber: string;
 }) {
   const [form, setForm] = React.useState<SellWatchInput>(EMPTY);
+  const [phone, setPhone] = React.useState("");
   const [honeypot, setHoneypot] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const mountedAt = React.useRef(Date.now());
+  const [failed, setFailed] = React.useState(false);
+  const [sending, setSending] = React.useState(false);
+  const [done, setDone] = React.useState(false);
 
   const set = <K extends keyof SellWatchInput>(key: K, value: SellWatchInput[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const prepare = (): string | null => {
-    // Anti-spam: campo trampa completado o envío en menos de 3 segundos.
-    if (honeypot !== "" || Date.now() - mountedAt.current < 3000) {
-      setError("No pudimos procesar el envío. Intentá nuevamente.");
-      return null;
-    }
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFailed(false);
     const problem = validateSellWatch(form);
-    if (problem) {
-      setError(problem);
-      return null;
-    }
+    if (problem) return setError(problem);
+    if (phone.replace(/\D/g, "").length < 8) return setError("Revisá el número de WhatsApp (ej.: 099 123 456).");
+
     setError(null);
-    return buildSellWatchMessage(form);
-  };
-
-  const sendInstagram = () => {
-    if (!instagramUsername) return;
-    const message = prepare();
-    if (!message) return;
-    trackLead("vende-tu-reloj-instagram");
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(message).then(
-        () =>
-          toast.success("Copiamos los datos de tu reloj", {
-            description: "Pegalos en el chat de Instagram que se abrió y sumá las fotos.",
-            duration: 9000,
-          }),
-        () => undefined
-      );
+    setSending(true);
+    const result = await createInquiryAction({
+      kind: "vender",
+      name: form.name,
+      phone,
+      message: buildSellWatchMessage(form, { photosLine: false }),
+      website: honeypot,
+    });
+    setSending(false);
+    if (!result.ok) {
+      setFailed(true);
+      return setError(result.error);
     }
-    window.open(instagramDmUrl(instagramUsername), "_blank", "noopener,noreferrer");
+    trackLead("vende-tu-reloj");
+    setDone(true);
   };
 
-  const sendWhatsApp = () => {
-    const message = prepare();
-    if (!message) return;
-    trackLead("vende-tu-reloj-whatsapp");
-    window.open(
-      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`,
-      "_blank",
-      "noopener,noreferrer"
+  if (done) {
+    return (
+      <InquiryDone name={form.name} phone={phone} detail={`por tu ${form.brand.trim()}`} className="py-6">
+        <p className="mx-auto mt-3 max-w-sm text-base text-muted-foreground">
+          Cuando te escribamos, mandanos unas fotos del reloj por ahí.
+        </p>
+      </InquiryDone>
     );
-  };
+  }
 
   return (
-    <form
-      className="space-y-5"
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (instagramUsername) sendInstagram();
-        else sendWhatsApp();
-      }}
-    >
-      {/* Campo trampa: oculto para personas, visible para bots. */}
-      <div className="absolute -left-[9999px] top-auto" aria-hidden="true">
-        <label>
-          No completar este campo
-          <input
-            type="text"
-            tabIndex={-1}
-            autoComplete="off"
-            value={honeypot}
-            onChange={(e) => setHoneypot(e.target.value)}
-          />
-        </label>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label htmlFor="vender-nombre" className="text-base">
-          Tu nombre
-        </Label>
-        <Input
-          id="vender-nombre"
-          value={form.name}
-          onChange={(e) => set("name", e.target.value)}
-          maxLength={100}
-          autoComplete="name"
-          required
-          className="h-11 text-base md:text-base"
-        />
-      </div>
+    <form className="relative space-y-5" noValidate onSubmit={submit}>
+      <Honeypot value={honeypot} onChange={setHoneypot} />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="space-y-1.5">
@@ -247,36 +209,39 @@ export function SellWatchForm({
         />
       </div>
 
-      {error && (
+      <fieldset className="space-y-5 border-t pt-6">
+        <legend className="float-left mb-1 w-full font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
+          Tus datos
+        </legend>
+        <ContactFields
+          idPrefix="vender"
+          name={form.name}
+          phone={phone}
+          onName={(v) => set("name", v)}
+          onPhone={setPhone}
+        />
+      </fieldset>
+
+      {error && !failed && (
         <p role="alert" className="rounded-md bg-destructive/10 px-4 py-3 text-base text-destructive">
           {error}
         </p>
       )}
+      {error && failed && (
+        <InquiryFallback
+          error={error}
+          instagramUsername={instagramUsername}
+          whatsappNumber={whatsappNumber || null}
+          message={buildSellWatchMessage(form)}
+        />
+      )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {instagramUsername && (
-          <button
-            type="button"
-            onClick={sendInstagram}
-            className={`${BUTTON} bg-primary text-primary-foreground shadow hover:bg-primary/90`}
-          >
-            <Instagram className="h-5 w-5" aria-hidden="true" />
-            Enviar por Instagram
-          </button>
-        )}
-        {whatsappNumber && (
-          <button
-            type="button"
-            onClick={sendWhatsApp}
-            className={`${BUTTON} border border-input hover:bg-accent`}
-          >
-            <MessageCircle className="h-5 w-5" aria-hidden="true" />
-            Enviar por WhatsApp
-          </button>
-        )}
-      </div>
+      <button type="submit" disabled={sending} className={SUBMIT}>
+        {sending && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
+        {sending ? "Enviando…" : "Enviar datos del reloj"}
+      </button>
       <p className="text-sm text-muted-foreground">
-        Se abre el chat con los datos listos. Ahí mismo podés adjuntar las fotos del reloj.
+        Te escribimos por WhatsApp y ahí nos mandás las fotos.
       </p>
     </form>
   );

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Instagram, Mail, MapPin, MessageCircle } from "lucide-react";
 import { getPublicSettings } from "@/services/settings";
-import { ContactForm } from "@/components/public/contact-form";
+import { InquiryForm } from "@/components/public/inquiry-form";
+import { instagramUsernameFromUrl } from "@/lib/inquiry";
 
 export const revalidate = 3600;
 
@@ -16,13 +17,13 @@ export default async function ContactPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 pb-20 pt-10 sm:px-6 md:pt-14">
-      <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">
+      <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
         Atención personal
       </p>
-      <h1 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">Contacto</h1>
+      <h1 className="mt-3 font-serif text-[2.6rem] leading-[1] md:text-7xl">Contacto</h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-        La forma más rápida de contactarnos es por mensaje directo de Instagram. Respondemos consultas
-        sobre relojes del catálogo, tasaciones y compras.
+        Dejanos tu nombre y tu WhatsApp y te escribimos nosotros. Respondemos consultas sobre relojes
+        del catálogo, tasaciones y compras.
       </p>
 
       <div className="mt-10 grid gap-10 md:grid-cols-2">
@@ -55,7 +56,7 @@ export default async function ContactPage() {
               </span>
               <div>
                 <p className="text-lg font-medium">WhatsApp</p>
-                <p className="text-base text-muted-foreground">Respuesta en el día</p>
+                <p className="text-base text-muted-foreground">Mensaje directo</p>
               </div>
             </a>
           )}
@@ -86,12 +87,22 @@ export default async function ContactPage() {
           )}
         </div>
 
-        <div className="rounded-sm border bg-card p-6 md:p-8">
+        <div className="order-first rounded-sm border bg-card p-6 md:order-last md:p-8">
           <h2 className="font-serif text-2xl">Envianos tu consulta</h2>
           <p className="mt-2 text-base text-muted-foreground">
-            Completá el formulario y abriremos Instagram con tu mensaje copiado, listo para pegar.
+            Queda guardada y te respondemos por WhatsApp.
           </p>
-          <ContactForm instagramUrl={settings.instagramUrl} />
+          <div className="mt-6">
+            <InquiryForm
+              kind="contacto"
+              idPrefix="contacto"
+              messageLabel="Tu consulta"
+              messageRequired
+              messagePlaceholder="Contanos qué reloj te interesa o qué necesitás…"
+              instagramUsername={instagramUsernameFromUrl(settings.instagramUrl)}
+              whatsappNumber={settings.whatsappNumber}
+            />
+          </div>
         </div>
       </div>
     </div>

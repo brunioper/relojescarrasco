@@ -39,6 +39,8 @@ Esfuerzo: bajo (horas), medio (días), alto (semanas). Costo: todo US$ 0 salvo q
 | "Vendidos recientemente" en la portada | Prueba de que el negocio vende de verdad |
 | "En la muñeca": orientación según el diámetro | Responde la duda de tamaño antes de escribir |
 | "Comprá con tranquilidad" en cada ficha (originalidad, verlo antes, garantía) | Las dudas de compra se responden al lado del botón |
+| Estilo minimalista: portada clara, una sola acción principal, franja de confianza sobria, marcas como texto, etiquetas discretas | Inspirado en A Collected Man, Wind Vintage y Bulang & Sons: menos ruido, las fotos mandan |
+| La promesa del negocio en su voz ("Preferimos vender menos relojes, pero venderlos bien") con criterios concretos | La confianza sale de cómo se trabaja, no de adjetivos |
 
 ## Próximas, por prioridad
 

@@ -22,7 +22,7 @@ import {
  * real (no hay pasarela): guarda el pedido y avisa al admin; el pago
  * se coordina después por WhatsApp/Instagram/teléfono.
  *
- * Protección anti-spam igual a components/public/contact-form.tsx:
+ * Protección anti-spam igual a components/public/inquiry-form.tsx:
  * honeypot invisible + tiempo mínimo de completado.
  */
 export function OrderDialog({

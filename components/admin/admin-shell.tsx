@@ -13,6 +13,7 @@ import {
   Landmark,
   LayoutDashboard,
   LogOut,
+  MessageCircle,
   Menu,
   Package,
   Receipt,
@@ -40,6 +41,7 @@ import { logoutAction } from "@/app/auth/actions";
 const NAV = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/productos", label: "Productos", icon: Watch },
+  { href: "/admin/consultas", label: "Consultas", icon: MessageCircle },
   { href: "/admin/pedidos", label: "Pedidos", icon: Inbox },
   { href: "/admin/instagram", label: "Instagram", icon: Instagram },
   { href: "/admin/videos", label: "Videos", icon: Clapperboard },
