@@ -43,7 +43,7 @@ export function ProductCard({
       href={`/catalogo/${product.slug}`}
       className="group flex flex-col rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -51,7 +51,7 @@ export function ProductCard({
             fill
             priority={priority}
             sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.035]"
           />
         ) : (
           <div
@@ -62,25 +62,36 @@ export function ProductCard({
           </div>
         )}
         {badge && (
-          <span className="absolute left-2.5 top-2.5 rounded-sm bg-background/90 px-2 py-0.5 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-foreground backdrop-blur-sm">
+          <span className="absolute left-2.5 top-2.5 bg-background/90 px-2 py-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-foreground backdrop-blur-sm">
             {badge}
           </span>
         )}
+        <span
+          aria-hidden="true"
+          className="absolute bottom-2.5 right-2.5 hidden translate-y-1 bg-background/90 px-2.5 py-1 font-mono text-[0.65rem] uppercase tracking-[0.16em] opacity-0 backdrop-blur-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:block"
+        >
+          Ver reloj →
+        </span>
       </div>
       <div className="flex flex-1 flex-col pt-4">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-gold-deep">
+        <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
           {product.brand}
         </p>
-        <h3 className="mt-1.5 font-serif text-lg leading-snug text-foreground group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">
+        <h3 className="mt-1.5 font-serif text-xl leading-[1.15] text-foreground md:text-[1.4rem]">
           {product.name}
         </h3>
-        {details && <p className="mt-1 text-sm text-muted-foreground">{details}</p>}
+        {details && (
+          <p className="mt-1.5 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
+            {details}
+          </p>
+        )}
         <div className="mt-auto pt-3">
           <CataloguePrice
             priceUsd={product.price_usd}
             catalogueRate={catalogueRate}
             showUyu={showUyu}
             size="md"
+            className="tabular"
           />
         </div>
       </div>

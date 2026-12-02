@@ -101,8 +101,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
           <div>
             <p className="text-lg font-medium">No encontramos productos con esos filtros</p>
             <p className="mt-2 text-base text-muted-foreground">
-              Probá quitar algún filtro. Si buscás un modelo en particular, escribinos: podemos
-              conseguirlo.
+              Probá quitar algún filtro o ver el catálogo completo.
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3">
@@ -110,7 +109,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
               <Link href="/catalogo">Ver todo el catálogo</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link href="/contacto">Pedir un modelo</Link>
+              <Link href="/contacto">Escribinos</Link>
             </Button>
           </div>
         </div>
@@ -157,8 +156,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
             Vendidos recientemente
           </h2>
           <p className="mt-2 max-w-2xl text-base text-muted-foreground">
-            Algunas de las piezas que pasaron por nuestras manos. Si buscás un modelo parecido,
-            escribinos: podemos conseguirlo.
+            Algunas de las piezas que pasaron por nuestras manos.
           </p>
           <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-4 md:gap-5 lg:grid-cols-8">
             {sold.map((item) => {

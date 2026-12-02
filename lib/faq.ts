@@ -22,6 +22,6 @@ export const BUYER_FAQ = [
   },
   {
     q: "¿Compran relojes?",
-    a: "Sí. Compramos relojes y también buscamos modelos por encargo. Podés contarnos qué reloj tenés desde la página «Vendé tu reloj».",
+    a: "Sí, compramos relojes. Podés contarnos qué reloj tenés desde la página «Vendé tu reloj».",
   },
 ] as const;

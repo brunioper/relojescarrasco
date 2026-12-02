@@ -274,13 +274,13 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-24">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-gold-deep">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
               {product.brand}
             </p>
-            <h1 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">{product.name}</h1>
-            {subtitle && <p className="mt-2 text-base text-muted-foreground">{subtitle}</p>}
+            <h1 className="mt-2 font-serif text-[2.6rem] leading-[1.02] md:text-6xl">{product.name}</h1>
+            {subtitle && <p className="mt-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground">{subtitle}</p>}
             {highlights.length > 0 && (
-              <p className="mt-3 text-base text-muted-foreground" aria-label="Lo principal">
+              <p className="mt-3 font-mono text-xs uppercase tracking-[0.1em] text-muted-foreground" aria-label="Lo principal">
                 {highlights.map((item, i) => (
                   <span key={item}>
                     {i > 0 && <span aria-hidden="true"> · </span>}
@@ -297,6 +297,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                 priceUsd={product.price_usd}
                 catalogueRate={settings.showUyuConversion ? rate : null}
                 size="lg"
+                className="tabular"
               />
               <p className="mt-1.5 flex items-center gap-2 text-base">
                 <span
@@ -371,7 +372,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             {/* En el celular la descripción va antes que el resto (en compu, abajo). */}
             {description && (
               <section className="mt-8 border-t pt-6 lg:hidden">
-                <h2 className="font-serif text-2xl">Descripción</h2>
+                <h2 className="font-serif text-3xl">Descripción</h2>
                 <p className="mt-3 whitespace-pre-line text-base leading-relaxed text-muted-foreground">
                   {description}
                 </p>
@@ -380,7 +381,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
             {!isAccessory && (
               <div className="mt-8 border-t pt-6">
-                <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
                   Estado y qué incluye
                 </h2>
                 <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -418,7 +419,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
             {compatibility.length > 0 && (
               <div className="mt-8 border-t pt-6">
-                <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground">
+                <h2 className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
                   Compatible con
                 </h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
@@ -440,7 +441,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               <section className="mt-8 border-t pt-6" aria-labelledby="tranquilidad-titulo">
                 <h2
                   id="tranquilidad-titulo"
-                  className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground"
+                  className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground"
                 >
                   Comprá con tranquilidad
                 </h2>
@@ -473,7 +474,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       <div className="mt-10 grid gap-12 border-t pt-8 lg:mt-14 lg:grid-cols-12 lg:gap-14 lg:pt-12">
         {description && (
           <section className="hidden lg:col-span-7 lg:block">
-            <h2 className="font-serif text-2xl">Descripción</h2>
+            <h2 className="font-serif text-3xl">Descripción</h2>
             <p className="mt-4 max-w-prose whitespace-pre-line text-base leading-relaxed text-muted-foreground">
               {description}
             </p>
@@ -481,7 +482,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
         )}
 
         <section className={description ? "lg:col-span-5" : "lg:col-span-7"}>
-          <h2 className="font-serif text-2xl">Especificaciones</h2>
+          <h2 className="font-serif text-3xl">Especificaciones</h2>
           <dl className="mt-4">
             {specs
               .filter(([, value]) => value)

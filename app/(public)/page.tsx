@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Eye, Instagram, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
@@ -24,18 +24,28 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** Lo que da confianza, en una franja sobria justo debajo del encabezado. */
+/** Las promesas del negocio (confirmadas por el dueño), como índices de una esfera. */
 const PROMISES = [
-  { icon: ShieldCheck, title: "Autenticidad verificada", short: "Originales", text: "Referencia y número de serie" },
-  { icon: Sparkles, title: "Garantía por escrito", short: "Con garantía", text: "Revisado y en funcionamiento" },
-  { icon: Eye, title: "Lo ves antes de decidir", short: "Lo ves antes", text: "En persona, en Carrasco" },
+  { n: "01", title: "Autenticidad verificada", short: "Originales", text: "Referencia y número de serie" },
+  { n: "02", title: "Garantía por escrito", short: "Garantía", text: "Revisado y en funcionamiento" },
+  { n: "03", title: "Lo ves antes de decidir", short: "Lo ves antes", text: "En persona, en Carrasco" },
 ] as const;
 
 const PRIMARY_BUTTON =
-  "inline-flex h-13 items-center justify-center gap-2 rounded-sm bg-primary px-7 text-base font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "group/btn inline-flex h-13 items-center justify-center gap-3 bg-primary px-8 text-[0.95rem] font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 const TEXT_LINK =
-  "inline-flex items-center gap-1.5 underline decoration-gold underline-offset-8 transition-colors hover:text-gold-deep";
+  "inline-flex items-center gap-1.5 underline decoration-gold decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground";
+
+/** "(01)  Colección" — rótulo de sección en mono, como un índice. */
+function SectionLabel({ n, children }: { n: string; children: React.ReactNode }) {
+  return (
+    <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-muted-foreground">
+      <span className="text-foreground">({n})</span>
+      <span className="ml-3">{children}</span>
+    </p>
+  );
+}
 
 export default async function HomePage() {
   const [settings, rate, facets, featured, latest, reviews, sold] = await Promise.all([
@@ -62,112 +72,132 @@ export default async function HomePage() {
   const heroHighlights = hero ? productHighlights(hero).slice(0, 3) : [];
   const rating = reviewsSummary(reviews.items);
   const seeAll = facets.watchCount > 1 ? `Ver los ${facets.watchCount} relojes` : "Ver el catálogo";
+  const brands = facets.brands.slice(0, 14);
 
   return (
     <>
-      {/* Encabezado: claro, mucho aire, una sola acción principal. */}
-      <section className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-7 pt-7 sm:px-6 md:pb-14 md:pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
-        <div className="max-w-xl">
-          <p className="rise text-xs font-medium uppercase tracking-[0.28em] text-gold-deep">
-            Carrasco · Montevideo
-          </p>
-          <h1 className="rise rise-1 mt-4 font-serif text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem]">
-            Relojes originales,{" "}
-            <em className="font-normal italic text-gold-deep">revisados uno por uno</em>
-          </h1>
-          <p className="rise rise-2 mt-3 max-w-md text-base leading-relaxed text-muted-foreground sm:mt-6 sm:text-lg">
-            Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
-          </p>
-          <div className="rise rise-3 mt-6 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-7">
-            <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
-              {seeAll}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link href="/vende-tu-reloj" className={`${TEXT_LINK} justify-center text-base`}>
-              Vender tu reloj
-            </Link>
-          </div>
-          {rating.average !== null && (
-            <a
-              href="#resenas"
-              className="rise rise-3 mt-5 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline sm:mt-7"
-            >
-              <ReviewStars rating={rating.average} />
-              <span className="font-medium">{formatRating(rating.average)}</span>
-              <span className="text-muted-foreground">· {rating.count} reseñas de clientes</span>
-            </a>
+      {/* ── Encabezado editorial ───────────────────────────────────── */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6">
+        <div className="rise flex items-center justify-between gap-4 whitespace-nowrap border-b py-3 font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground sm:text-[0.7rem] sm:tracking-[0.2em]">
+          <span>
+            <span className="hidden sm:inline">Carrasco · </span>Montevideo
+          </span>
+          {facets.watchCount > 0 && (
+            <span className="tabular">
+              {facets.watchCount} {facets.watchCount === 1 ? "reloj disponible" : "relojes disponibles"}
+            </span>
           )}
         </div>
 
-        {hero && heroImage && (
-          <Link
-            href={`/catalogo/${hero.slug}`}
-            className="rise rise-2 group hidden focus-visible:outline-none lg:block"
-          >
-            <div className="relative aspect-square overflow-hidden rounded-sm bg-muted">
-              <Image
-                src={heroImage}
-                alt={hero.cover_image_alt ?? hero.name}
-                fill
-                priority
-                sizes="45vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
-              />
-            </div>
-            <div className="mt-4 flex items-end justify-between gap-6">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-[0.18em] text-gold-deep">
-                  Destacado · {hero.brand}
-                </p>
-                <p className="mt-1 font-serif text-xl leading-snug group-hover:underline group-hover:decoration-gold group-hover:underline-offset-4">
-                  {hero.name}
-                </p>
-                {heroHighlights.length > 0 && (
-                  <p className="mt-0.5 text-sm text-muted-foreground">{heroHighlights.join(" · ")}</p>
-                )}
+        <div className="grid items-center gap-10 pb-8 pt-6 md:pb-16 md:pt-14 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <h1 className="rise rise-1 font-serif text-[2.75rem] leading-[0.95] sm:text-7xl lg:text-[5.4rem] xl:text-[6rem]">
+              Relojes originales,
+              <br />
+              <em className="italic text-muted-foreground">revisados uno por uno.</em>
+            </h1>
+
+            <div className="rise rise-2 mt-5 max-w-md md:mt-10">
+              <p className="text-base leading-relaxed text-muted-foreground md:text-lg">
+                Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
+              </p>
+              <div className="mt-6 flex flex-col gap-4 sm:mt-7 sm:flex-row sm:items-center sm:gap-8">
+                <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
+                  {seeAll}
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
+                </Link>
+                <span className="hidden sm:inline-flex">
+                  <Link href="/vende-tu-reloj" className={`${TEXT_LINK} text-[0.95rem]`}>
+                    Vender tu reloj
+                  </Link>
+                </span>
               </div>
-              <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="shrink-0" />
+              {rating.average !== null && (
+                <a
+                  href="#resenas"
+                  className="mt-5 inline-flex items-center gap-2 text-sm underline-offset-4 hover:underline sm:mt-6"
+                >
+                  <ReviewStars rating={rating.average} />
+                  <span className="tabular font-medium">{formatRating(rating.average)}</span>
+                  <span className="text-muted-foreground">· {rating.count} reseñas de clientes</span>
+                </a>
+              )}
             </div>
-          </Link>
-        )}
+          </div>
+
+          {hero && heroImage && (
+            <Link
+              href={`/catalogo/${hero.slug}`}
+              className="rise rise-3 group hidden focus-visible:outline-none lg:col-span-5 lg:block"
+            >
+              <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+                <Image
+                  src={heroImage}
+                  alt={hero.cover_image_alt ?? hero.name}
+                  fill
+                  priority
+                  sizes="40vw"
+                  className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
+                />
+              </div>
+              <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
+                <div>
+                  <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
+                    N° 01 — Destacado · {hero.brand}
+                  </p>
+                  <p className="mt-1 font-serif text-2xl leading-tight">{hero.name}</p>
+                  {heroHighlights.length > 0 && (
+                    <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
+                      {heroHighlights.join(" · ")}
+                    </p>
+                  )}
+                </div>
+                <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular shrink-0" />
+              </div>
+            </Link>
+          )}
+        </div>
       </section>
 
+      {/* ── Promesas, como índices ─────────────────────────────────── */}
       <section aria-label="Por qué comprar acá" className="border-y">
         <ul className="mx-auto grid max-w-7xl grid-cols-3 divide-x sm:px-6">
-          {PROMISES.map(({ icon: Icon, title, short, text }) => (
-            <li
-              key={title}
-              className="flex flex-col items-center gap-1.5 px-2 py-4 text-center sm:flex-row sm:justify-center sm:gap-3 sm:px-4 sm:py-6 sm:text-left"
-            >
-              <Icon className="h-5 w-5 shrink-0 text-gold-deep" strokeWidth={1.5} aria-hidden="true" />
-              <p className="text-xs sm:text-sm">
-                <span className="font-medium sm:hidden">{short}</span>
-                <span className="hidden font-medium sm:inline">{title}</span>
-                <span className="hidden text-muted-foreground lg:inline"> · {text}</span>
+          {PROMISES.map(({ n, title, short, text }) => (
+            <li key={n} className="px-3 py-4 sm:px-6 sm:py-6">
+              <p className="font-mono text-[0.65rem] tracking-[0.2em] text-muted-foreground">{n}</p>
+              <p className="mt-1 text-sm font-medium sm:text-base">
+                <span className="sm:hidden">{short}</span>
+                <span className="hidden sm:inline">{title}</span>
               </p>
+              <p className="mt-0.5 hidden text-sm text-muted-foreground sm:block">{text}</p>
             </li>
           ))}
         </ul>
       </section>
 
+      {/* ── Disponibles ────────────────────────────────────────────── */}
       {available.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 md:pb-24 md:pt-16">
-          <div className="mb-5 flex items-end justify-between gap-4 md:mb-8">
-            <h2 className="font-serif text-2xl md:text-4xl">Disponibles ahora</h2>
-            <Link href="/catalogo" className={`${TEXT_LINK} shrink-0 text-sm md:text-base`}>
-              Ver todos
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
+        <section className="pb-16 pt-12 md:pb-28 md:pt-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6">
+            <SectionLabel n="01">Colección</SectionLabel>
+            <div className="mt-4 flex items-end justify-between gap-4">
+              <h2 className="font-serif text-4xl leading-none md:text-6xl">Disponibles ahora</h2>
+              <Link href="/catalogo" className={`${TEXT_LINK} shrink-0 text-sm md:text-base`}>
+                Ver todos
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          {facets.brands.length > 1 && (
-            <nav aria-label="Marcas en el catálogo" className="-mx-4 mb-8 sm:mx-0 md:mb-10">
-              <ul className="flex gap-x-6 gap-y-2 overflow-x-auto px-4 pb-1 text-sm text-muted-foreground [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:px-0">
-                {facets.brands.slice(0, 14).map((brand) => (
-                  <li key={brand} className="shrink-0">
+          {brands.length > 1 && (
+            <nav aria-label="Marcas en el catálogo" className="mt-8 overflow-hidden border-y py-4 md:mt-10">
+              <ul className="marquee flex w-max gap-10 font-serif text-2xl md:gap-14 md:text-3xl">
+                {[...brands, ...brands].map((brand, i) => (
+                  <li key={`${brand}-${i}`} aria-hidden={i >= brands.length ? true : undefined}>
                     <Link
                       href={`/catalogo?marca=${encodeURIComponent(brand)}`}
-                      className="inline-flex h-9 items-center uppercase tracking-[0.14em] underline-offset-8 transition-colors hover:text-foreground hover:underline hover:decoration-gold"
+                      tabIndex={i >= brands.length ? -1 : undefined}
+                      className="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
                     >
                       {brand}
                     </Link>
@@ -177,67 +207,80 @@ export default async function HomePage() {
             </nav>
           )}
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
+          <div className="mx-auto mt-10 grid max-w-7xl grid-cols-2 gap-x-4 gap-y-12 px-4 sm:px-6 md:mt-14 md:gap-x-8 md:gap-y-16 lg:grid-cols-4">
             {available.map((product, i) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                catalogueRate={rate}
-                showUyu={settings.showUyuConversion}
-                priority={i < 2}
-              />
+              <div key={product.id} className="reveal">
+                <ProductCard
+                  product={product}
+                  catalogueRate={rate}
+                  showUyu={settings.showUyuConversion}
+                  priority={i < 2}
+                />
+              </div>
             ))}
           </div>
 
-          <div className="mt-12 flex justify-center">
+          <div className="mx-auto mt-14 flex max-w-7xl justify-center px-4 sm:px-6">
             <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
               {seeAll}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
             </Link>
           </div>
         </section>
       )}
 
-      {/* La promesa del negocio, en su voz y con criterios concretos. */}
-      <section className="border-t bg-secondary/50">
-        <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 md:py-24">
-          <p className="font-serif text-2xl leading-snug md:text-[2.4rem] md:leading-tight">
-            “Preferimos vender menos relojes, pero venderlos bien.”
+      {/* ── La promesa del negocio, en su voz ─────────────────────── */}
+      <section className="bg-primary text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-32">
+          <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">
+            <span className="text-primary-foreground">(02)</span>
+            <span className="ml-3">Cómo trabajamos</span>
           </p>
-          <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
-            Verificamos referencia y número de serie, revisamos el estado estético y mecánico y, cuando
-            hace falta, el reloj pasa por service con relojeros de confianza. Lo que no cumple nuestro
-            estándar, no se publica.
+          <p className="reveal mt-8 max-w-5xl font-serif text-[2.4rem] leading-[1.02] md:text-7xl">
+            Preferimos vender menos relojes,{" "}
+            <em className="italic text-primary-foreground/60">pero venderlos bien.</em>
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-base">
-            <Link href="/autenticidad-y-garantia" className={TEXT_LINK}>
+          <div className="mt-12 grid gap-10 border-t border-primary-foreground/15 pt-8 md:grid-cols-3 md:gap-12">
+            {[
+              ["Verificación", "Revisamos referencia y número de serie, y que caja, esfera, movimiento y brazalete correspondan al modelo."],
+              ["Funcionamiento", "Evaluamos el estado estético y mecánico. Cuando hace falta, el reloj pasa por service con relojeros de confianza."],
+              ["Criterio", "Lo que no cumple nuestro estándar, no se publica. Fotos reales y el estado descripto tal cual es."],
+            ].map(([title, text]) => (
+              <div key={title}>
+                <p className="font-mono text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground/60">{title}</p>
+                <p className="mt-3 text-base leading-relaxed text-primary-foreground/85">{text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-12 flex flex-wrap gap-x-10 gap-y-3 text-[0.95rem]">
+            <Link href="/autenticidad-y-garantia" className="inline-flex items-center gap-1.5 underline decoration-primary-foreground/40 underline-offset-[6px] hover:decoration-primary-foreground">
               Autenticidad y garantía
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
-            <Link href="/sobre-nosotros" className={TEXT_LINK}>
+            <Link href="/sobre-nosotros" className="inline-flex items-center gap-1.5 underline decoration-primary-foreground/40 underline-offset-[6px] hover:decoration-primary-foreground">
               Quiénes somos
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
 
-      <ReviewsSection data={reviews} className="border-t" />
+      <ReviewsSection data={reviews} />
 
+      {/* ── Archivo: vendidos ──────────────────────────────────────── */}
       {sold.length >= 3 && (
         <section aria-labelledby="vendidos-titulo" className="border-t">
-          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-20">
-            <h2 id="vendidos-titulo" className="font-serif text-2xl md:text-3xl">
+          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24">
+            <SectionLabel n="04">Archivo</SectionLabel>
+            <h2 id="vendidos-titulo" className="mt-4 font-serif text-4xl leading-none md:text-5xl">
               Vendidos recientemente
             </h2>
-            <p className="mt-2 max-w-xl text-base text-muted-foreground">
-              Algunas piezas que ya encontraron dueño. Si buscás algo parecido, escribinos y lo
-              buscamos.
-            </p>
-            <ul className="mt-8 grid grid-cols-3 gap-3 sm:grid-cols-6 md:gap-5">
+            <ul className="mt-10 grid grid-cols-3 gap-3 sm:grid-cols-6 md:gap-5">
               {sold.map((item) => {
                 const url = productImageUrl(item.cover_image_path);
                 return (
-                  <li key={item.id}>
-                    <div className="relative aspect-square overflow-hidden rounded-sm bg-muted">
+                  <li key={item.id} className="reveal">
+                    <div className="relative aspect-square overflow-hidden bg-muted">
                       {url && (
                         <Image
                           src={url}
@@ -245,13 +288,14 @@ export default async function HomePage() {
                           fill
                           loading="lazy"
                           sizes="(max-width: 640px) 33vw, 16vw"
-                          className="object-cover opacity-80 grayscale-[40%]"
+                          className="object-cover opacity-75 grayscale"
                         />
                       )}
                     </div>
-                    <p className="mt-2 line-clamp-2 text-xs leading-snug text-muted-foreground sm:text-sm">
-                      <span className="uppercase tracking-wider">Vendido</span> · {item.name}
+                    <p className="mt-2 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted-foreground">
+                      Vendido
                     </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-snug sm:text-sm">{item.name}</p>
                   </li>
                 );
               })}
@@ -260,17 +304,16 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* ── Cierre: contacto y venta ───────────────────────────────── */}
       <section className="border-t">
-        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 md:grid-cols-2 md:gap-16 md:py-20">
-          <div>
-            <h2 className="font-serif text-2xl leading-tight md:text-3xl">
-              ¿Buscás un modelo en particular?
-            </h2>
-            <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
-              Contanos qué reloj buscás y tu presupuesto. Te respondemos personalmente y, si no lo
-              tenemos, podemos conseguirlo.
+        <div className="mx-auto grid max-w-7xl md:grid-cols-2">
+          <div className="border-b px-4 py-14 sm:px-6 md:border-b-0 md:border-r md:py-20 md:pr-16">
+            <SectionLabel n="05">Consultas</SectionLabel>
+            <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">¿Tenés una consulta?</h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
+              Escribinos por Instagram y te respondemos personalmente.
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               {instagramUsername && (
                 <a
                   href={instagramDmUrl(instagramUsername)}
@@ -295,12 +338,13 @@ export default async function HomePage() {
               )}
             </div>
           </div>
-          <div className="md:border-l md:pl-16">
-            <h2 className="font-serif text-2xl leading-tight md:text-3xl">¿Querés vender tu reloj?</h2>
-            <p className="mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
+          <div className="px-4 py-14 sm:px-6 md:py-20 md:pl-16">
+            <SectionLabel n="06">Compramos</SectionLabel>
+            <h2 className="mt-4 font-serif text-4xl leading-none md:text-5xl">¿Querés vender tu reloj?</h2>
+            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground">
               Contanos la marca, el modelo y el estado. Lo evaluamos y te respondemos personalmente.
             </p>
-            <Link href="/vende-tu-reloj" className={`${TEXT_LINK} mt-6 text-base`}>
+            <Link href="/vende-tu-reloj" className={`${TEXT_LINK} mt-8 text-[0.95rem]`}>
               Vender tu reloj
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
