@@ -1,3 +1,4 @@
+import { BUYER_FAQ } from "@/lib/faq";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -13,28 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/autenticidad-y-garantia" },
 };
 
-const FAQ = [
-  {
-    q: "¿Los relojes son originales?",
-    a: "Sí. Revisamos cada reloj antes de publicarlo: verificamos la referencia, el número de serie y el estado del movimiento, y descartamos las piezas que no cumplen nuestro estándar.",
-  },
-  {
-    q: "¿Puedo ver el reloj antes de comprarlo?",
-    a: "Sí. Coordinamos una visita en Carrasco, Montevideo, para que lo veas y lo pruebes en persona antes de decidir.",
-  },
-  {
-    q: "¿Qué garantía tienen los relojes?",
-    a: "Cada reloj se entrega revisado, en funcionamiento y con garantía por escrito. El plazo y las condiciones dependen de cada pieza: te los confirmamos antes de la compra y quedan detallados en el comprobante.",
-  },
-  {
-    q: "¿En qué moneda están los precios?",
-    a: "Los precios se publican en dólares americanos. Cuando se muestra un importe en pesos uruguayos, es una conversión aproximada de referencia.",
-  },
-  {
-    q: "¿Compran relojes?",
-    a: "Sí. Compramos relojes y también buscamos modelos por encargo. Podés contarnos qué reloj tenés desde la página «Vendé tu reloj».",
-  },
-] as const;
+
 
 export default async function AuthenticityPage() {
   const settings = await getPublicSettings();
@@ -42,7 +22,7 @@ export default async function AuthenticityPage() {
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: FAQ.map((item) => ({
+    mainEntity: BUYER_FAQ.map((item) => ({
       "@type": "Question",
       name: item.q,
       acceptedAnswer: { "@type": "Answer", text: item.a },
@@ -116,7 +96,7 @@ export default async function AuthenticityPage() {
       <section className="mt-12">
         <h2 className="font-serif text-2xl">Preguntas frecuentes</h2>
         <dl className="mt-5 divide-y border-y">
-          {FAQ.map((item) => (
+          {BUYER_FAQ.map((item) => (
             <div key={item.q} className="py-5">
               <dt className="text-lg font-medium">{item.q}</dt>
               <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{item.a}</dd>

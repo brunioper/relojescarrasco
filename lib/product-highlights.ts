@@ -121,3 +121,16 @@ export function fallbackDescription(product: HighlightProduct): string {
   parts.push("Se entrega revisado y en funcionamiento, y lo podés ver en persona antes de decidir.");
   return parts.join(" ");
 }
+
+/**
+ * Cómo queda en la muñeca según el diámetro de la caja (orientación
+ * general, no una regla: siempre se puede probar en persona).
+ */
+export function wristFit(diameterMm: number | null | undefined): string | null {
+  if (!diameterMm || diameterMm < 20 || diameterMm > 60) return null;
+  if (diameterMm <= 34) return "Tamaño clásico y discreto: queda bien en muñecas finas y entra bajo el puño de la camisa.";
+  if (diameterMm <= 38) return "Tamaño versátil: queda bien en casi cualquier muñeca, de vestir o de diario.";
+  if (diameterMm <= 41) return "Tamaño moderno: buena presencia en muñecas medianas, sin ser grande.";
+  if (diameterMm <= 44) return "Tamaño deportivo, con presencia: ideal para muñecas medianas a grandes.";
+  return "Reloj grande: conviene probárselo antes de decidir.";
+}

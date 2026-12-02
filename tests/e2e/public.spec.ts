@@ -70,8 +70,10 @@ test.describe("catálogo público", () => {
     expect(href).toContain("wa.me");
     expect(href).toContain(encodeURIComponent("Rolex Datejust 36"));
     expect(href).toContain(encodeURIComponent("/catalogo/rolex-datejust-36-16233"));
-    // Bloque de confianza
+    // Confianza junto al botón y preguntas de quien compra
     await expect(page.getByText("Autenticidad verificada y garantía por escrito.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Comprá con tranquilidad" })).toBeVisible();
+    await expect(page.getByText("¿Los relojes son originales?")).toBeVisible();
     // Especificaciones técnicas
     await expect(page.getByText("Automático").first()).toBeVisible();
   });

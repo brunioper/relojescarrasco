@@ -33,6 +33,20 @@ HACÉ ESTO:
    dirección y email.
 3. Guardá. En unos minutos aparecen los botones en todo el sitio.
 
+## Para vender más: reseñas en el sitio (5 minutos)
+
+Las reseñas de clientes son lo que más tranquiliza a quien compra un reloj usado por internet.
+El sitio ya las muestra en la portada y en cada ficha; solo falta cargarlas.
+
+1. Supabase → **SQL Editor** → **New query** → pegá todo el archivo
+   `supabase/produccion/resenas.sql` → **Run**. No borra ni cambia datos.
+2. Panel → **Reseñas** → **Agregar reseña**. Copiá reseñas **reales** (de Google, Instagram o
+   WhatsApp), con nombre e inicial del apellido, y pedile permiso al cliente.
+   Si tenés ficha de Google, pegá el link: aparece "Ver todas en Google".
+3. Con 3 reseñas o más, el sitio muestra también el promedio de estrellas.
+
+Si no hay reseñas cargadas, el sitio no muestra nada (no queda un bloque vacío).
+
 ## 1. Seguridad (hacer primero)
 
 ### 1.1 y 1.2 Acciones de seguridad de la cuenta

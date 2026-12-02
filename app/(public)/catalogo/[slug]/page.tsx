@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, Eye, Minus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Eye, Minus, ShieldCheck } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -25,7 +25,15 @@ import { CURRENCY_DISCLAIMER, formatUsd } from "@/lib/formatting/currency";
 import { buildInquiryMessage, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { siteUrl } from "@/lib/site";
 import { productImageUrl } from "@/lib/storage";
-import { MOVEMENT_LABELS, fallbackDescription, productHighlights } from "@/lib/product-highlights";
+import {
+  MOVEMENT_LABELS,
+  fallbackDescription,
+  productHighlights,
+  wristFit,
+} from "@/lib/product-highlights";
+import { BUYER_FAQ } from "@/lib/faq";
+import { ReviewTeaser } from "@/components/public/reviews";
+import { getPublicReviews } from "@/services/reviews";
 
 export const revalidate = 120;
 
@@ -82,10 +90,11 @@ function Fact({ label, included }: { label: string; included: boolean }) {
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const [product, settings, rate] = await Promise.all([
+  const [product, settings, rate, reviews] = await Promise.all([
     fetchProductBySlug(slug),
     getPublicSettings(),
     getCatalogueRate(),
+    getPublicReviews(),
   ]);
 
   if (!product) notFound();
@@ -170,6 +179,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       : "Disponible";
   const looksNew = isNew || /\b(nuevo|nueva|sin uso)\b/i.test(product.condition);
   const highlights = isAccessory ? [] : productHighlights(product);
+  const fit = isAccessory ? null : wristFit(product.diameter_mm);
   // Sin texto propio, una descripción hecha solo con los datos cargados.
   const description = product.public_description.trim() || (isAccessory ? "" : fallbackDescription(product));
 
@@ -356,6 +366,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               </p>
             </div>
 
+            <ReviewTeaser data={reviews} className="mt-7" />
+
             {/* En el celular la descripción va antes que el resto (en compu, abajo). */}
             {description && (
               <section className="mt-8 border-t pt-6 lg:hidden">
@@ -393,6 +405,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                     <span className="text-muted-foreground">{product.condition}</span>
                   </p>
                 )}
+                {fit && (
+                  <p className="mt-3 text-base leading-relaxed">
+                    <span className="font-medium">En la muñeca ({product.diameter_mm} mm): </span>
+                    <span className="text-muted-foreground">
+                      {fit} Si querés, te lo probás en Carrasco.
+                    </span>
+                  </p>
+                )}
               </div>
             )}
 
@@ -414,11 +434,38 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               </div>
             )}
 
-            <TrustPoints
-              variant="stack"
-              kind={isAccessory ? "accesorio" : "reloj"}
-              className="mt-8 hidden border-t pt-6 lg:block"
-            />
+            {isAccessory ? (
+              <TrustPoints variant="stack" kind="accesorio" className="mt-8 border-t pt-6" />
+            ) : (
+              <section className="mt-8 border-t pt-6" aria-labelledby="tranquilidad-titulo">
+                <h2
+                  id="tranquilidad-titulo"
+                  className="text-sm font-medium uppercase tracking-[0.16em] text-muted-foreground"
+                >
+                  Comprá con tranquilidad
+                </h2>
+                <div className="mt-3 divide-y border-y">
+                  {BUYER_FAQ.slice(0, 3).map((item) => (
+                    <details key={item.q} className="group py-1">
+                      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 text-base font-medium [&::-webkit-details-marker]:hidden">
+                        {item.q}
+                        <ChevronDown
+                          className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
+                          aria-hidden="true"
+                        />
+                      </summary>
+                      <p className="pb-4 text-base leading-relaxed text-muted-foreground">{item.a}</p>
+                    </details>
+                  ))}
+                </div>
+                <Link
+                  href="/autenticidad-y-garantia"
+                  className="mt-4 inline-block text-sm underline decoration-gold underline-offset-4 hover:text-gold-deep"
+                >
+                  Cómo verificamos y garantizamos cada reloj
+                </Link>
+              </section>
+            )}
           </div>
         </div>
       </div>
