@@ -263,7 +263,7 @@
 }
 
 /* Guilloché "Clous de Paris" (el grabado en pirámides de algunas esferas),
-   muy tenue, como fondo de secciones. */
+   muy tenue, como fondo de secciones. En el celular, trama más fina. */
 .guilloche {
   background-image:
     repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.022) 0 1px, transparent 1px 18px),
@@ -278,4 +278,11 @@
 html {
   accent-color: var(--foreground);
   caret-color: var(--foreground);
+}
+@media (max-width: 640px) {
+  .guilloche {
+    background-image:
+      repeating-linear-gradient(45deg, oklch(0.19 0 0 / 0.018) 0 1px, transparent 1px 9px),
+      repeating-linear-gradient(-45deg, oklch(0.19 0 0 / 0.018) 0 1px, transparent 1px 9px);
+  }
 }

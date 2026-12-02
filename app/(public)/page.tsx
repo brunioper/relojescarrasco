@@ -23,7 +23,8 @@ import {
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { productImageUrl } from "@/lib/storage";
-import { productHighlights } from "@/lib/product-highlights";
+import { MOVEMENT_LABELS, productHighlights } from "@/lib/product-highlights";
+import { soldToShow } from "@/lib/business-facts";
 
 export const revalidate = 300;
 
@@ -103,7 +104,7 @@ export default async function HomePage() {
             En compu: texto a la izquierda y el destacado a la derecha. */}
         <div className="relative isolate grid gap-5 pb-8 pt-5 md:pb-16 md:pt-14 lg:grid-cols-12 lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-0">
           {/* Movimiento mecánico en gris claro, animado: se ve sin hacer scroll. */}
-          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-right-28 lg:top-1/2 lg:w-[50rem] lg:-translate-y-1/2 xl:-right-40" />
+          <MovementBackdrop className="absolute -right-40 -top-16 -z-10 w-[26rem] text-foreground/[0.09] sm:-right-24 sm:w-[38rem] lg:-left-56 lg:right-auto lg:top-1/2 lg:w-[46rem] lg:-translate-y-1/2 xl:-left-44" />
 
           <h1 className="rise rise-1 relative font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:col-span-7 lg:row-start-1 lg:self-end lg:text-[3.9rem] xl:text-[4.3rem]">
             Relojes originales,
@@ -112,43 +113,91 @@ export default async function HomePage() {
           </h1>
 
           {hero && heroImage && (
-            <Link
-              href={`/catalogo/${hero.slug}`}
-              className="rise rise-2 group relative block focus-visible:outline-none lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center"
-            >
-              <div className="relative">
-                <RegMarks offset="-10px" />
-                <div className="relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-[5/4] lg:aspect-[4/5]">
-                  <div className="scroll-drift absolute inset-[-6%]">
+            <>
+              {/* Celular: composición de ficha técnica (datos a la izquierda, foto a la derecha). */}
+              <Link
+                href={`/catalogo/${hero.slug}`}
+                className="rise rise-2 group relative grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4 focus-visible:outline-none lg:hidden"
+              >
+                <div className="flex min-w-0 flex-col border-t border-foreground pt-2">
+                  <p className="flex justify-between font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
+                    <span>Fig. 01</span>
+                    <span>Destacado</span>
+                  </p>
+                  <p className="mt-3 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">{hero.brand}</p>
+                  <p className="mt-1 text-[1.05rem] font-medium leading-[1.15] tracking-[-0.02em]">{hero.name}</p>
+                  <dl className="mt-3 space-y-1 font-mono text-[0.6rem] uppercase tracking-[0.08em]">
+                    {[
+                      ["Año", hero.year_approx ? String(hero.year_approx) : null],
+                      ["Caja", hero.diameter_mm ? `${hero.diameter_mm} mm` : null],
+                      ["Mov.", hero.movement && hero.movement !== "otro" ? (MOVEMENT_LABELS[hero.movement] ?? null) : null],
+                    ]
+                      .filter(([, v]) => v)
+                      .map(([k, v]) => (
+                        <div key={k} className="flex justify-between gap-2 border-b border-dashed border-foreground/15 pb-1">
+                          <dt className="text-muted-foreground">{k}</dt>
+                          <dd className="truncate text-foreground">{v}</dd>
+                        </div>
+                      ))}
+                  </dl>
+                  <div className="mt-auto pt-3">
+                    <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">Precio</p>
+                    <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular" />
+                    <p className="mt-1 inline-flex items-center gap-1 text-xs underline decoration-gold underline-offset-4">
+                      Ver reloj <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </p>
+                  </div>
+                </div>
+                <div className="relative">
+                  <RegMarks offset="-8px" />
+                  <div className="relative aspect-[4/5] overflow-hidden bg-muted">
                     <Image
                       src={heroImage}
                       alt={hero.cover_image_alt ?? hero.name}
                       fill
                       priority
-                      sizes="(max-width: 1024px) 92vw, 40vw"
-                      className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
+                      sizes="60vw"
+                      className="object-cover"
                     />
                   </div>
-                  <span className="absolute left-2.5 top-2.5 bg-background/90 px-2 py-1 font-mono text-[0.6rem] uppercase tracking-[0.16em] backdrop-blur-sm lg:hidden">
-                    Fig. 01 — Destacado
-                  </span>
                 </div>
-              </div>
-              <div className="mt-2.5 flex items-start justify-between gap-4 border-t pt-2.5 lg:mt-3 lg:gap-6 lg:pt-3">
-                <div className="min-w-0">
-                  <p className="hidden font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground lg:block">
-                    Fig. 01 — Destacado · {hero.brand}
-                  </p>
-                  <p className="truncate font-serif text-lg leading-tight lg:mt-1 lg:whitespace-normal lg:text-2xl">{hero.name}</p>
-                  {heroHighlights.length > 0 && (
-                    <p className="mt-0.5 truncate font-mono text-[0.65rem] uppercase tracking-[0.08em] text-muted-foreground lg:mt-1 lg:text-[0.7rem]">
-                      {heroHighlights.join(" · ")}
+              </Link>
+
+              {/* Compu: el destacado grande a la derecha. */}
+              <Link
+                href={`/catalogo/${hero.slug}`}
+                className="rise rise-2 group relative hidden focus-visible:outline-none lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:block lg:self-center"
+              >
+                <div className="relative">
+                  <RegMarks />
+                  <div className="relative aspect-[4/5] overflow-hidden bg-muted">
+                    <div className="scroll-drift absolute inset-[-6%]">
+                      <Image
+                        src={heroImage}
+                        alt={hero.cover_image_alt ?? hero.name}
+                        fill
+                        sizes="40vw"
+                        className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
+                      Fig. 01 — Destacado · {hero.brand}
                     </p>
-                  )}
+                    <p className="mt-1 font-serif text-2xl leading-tight">{hero.name}</p>
+                    {heroHighlights.length > 0 && (
+                      <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
+                        {heroHighlights.join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                  <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular shrink-0" />
                 </div>
-                <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular shrink-0" />
-              </div>
-            </Link>
+              </Link>
+            </>
           )}
 
           <div className="rise rise-3 relative flex max-w-md flex-col lg:col-span-7 lg:row-start-2 lg:mt-10 lg:self-start">
@@ -273,14 +322,12 @@ export default async function HomePage() {
           </h2>
 
           <dl className="mt-10 grid max-w-4xl grid-cols-3 gap-x-4 border-t border-primary-foreground/15 pt-6 sm:mt-14 sm:gap-x-6 sm:pt-8">
-            {soldCount >= 10 && (
               <div>
                 <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">Vendidos</dt>
                 <dd className="mt-2 font-serif text-[2.1rem] leading-none tabular sm:text-5xl md:text-6xl">
-                  <CountUp value={soldCount} suffix="+" />
+                  <CountUp value={soldToShow(soldCount)} suffix="+" />
                 </dd>
               </div>
-            )}
             {facets.watchCount > 0 && (
               <div>
                 <dt className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-primary-foreground/60 sm:text-[0.7rem] sm:tracking-[0.2em]">
