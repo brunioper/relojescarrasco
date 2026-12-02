@@ -4,17 +4,7 @@ import { Watch } from "lucide-react";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { productImageUrl } from "@/lib/storage";
 import type { CatalogueCard } from "@/services/catalogue";
-
-/** Datos breves bajo el nombre: "Ref. 16233 · 36 mm · Caja y papeles". */
-function cardDetails(product: CatalogueCard): string {
-  const details: string[] = [];
-  if (product.reference_number) details.push(`Ref. ${product.reference_number}`);
-  if (product.diameter_mm) details.push(`${product.diameter_mm} mm`);
-  if (product.includes_box && product.includes_documentation) details.push("Caja y papeles");
-  else if (product.includes_box) details.push("Con caja");
-  else if (product.includes_documentation) details.push("Con papeles");
-  return details.join(" · ");
-}
+import { cardDetails, isNewArrival, isVintage } from "@/lib/product-highlights";
 
 /** Tarjeta de producto del catálogo público. */
 export function ProductCard({
@@ -34,6 +24,19 @@ export function ProductCard({
   const details = isAccessory ? "" : cardDetails(product);
   const lowStock =
     isAccessory && product.stock_quantity !== null && product.stock_quantity <= 2;
+  // Una sola etiqueta sobre la foto, por prioridad.
+  const badge =
+    !isAccessory && product.status === "reservado"
+      ? "Reservado"
+      : lowStock
+        ? product.stock_quantity === 1
+          ? "Última unidad"
+          : `Últimas ${product.stock_quantity}`
+        : isNewArrival(product.published_at)
+          ? "Nuevo ingreso"
+          : !isAccessory && isVintage(product.year_approx)
+            ? "Vintage"
+            : null;
 
   return (
     <Link
@@ -58,14 +61,13 @@ export function ProductCard({
             <Watch className="h-16 w-16" strokeWidth={1} />
           </div>
         )}
-        {!isAccessory && product.status === "reservado" && (
-          <span className="absolute left-3 top-3 rounded-sm bg-background/95 px-2.5 py-1 text-xs font-medium uppercase tracking-wider text-foreground shadow-sm">
-            Reservado
-          </span>
-        )}
-        {lowStock && (
-          <span className="absolute left-3 top-3 rounded-sm bg-background/95 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm">
-            {product.stock_quantity === 1 ? "Última unidad" : `Últimas ${product.stock_quantity}`}
+        {badge && (
+          <span
+            className={`absolute left-3 top-3 rounded-sm px-2.5 py-1 text-xs font-medium uppercase tracking-wider shadow-sm ${
+              badge === "Nuevo ingreso" ? "bg-primary text-primary-foreground" : "bg-background/95 text-foreground"
+            }`}
+          >
+            {badge}
           </span>
         )}
       </div>

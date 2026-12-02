@@ -74,14 +74,14 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
         : "Catálogo";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-10 sm:px-6 md:pt-14">
-      <header className="mb-10 max-w-2xl">
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-gold-deep">
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 sm:px-6 md:pt-14">
+      <header className="mb-5 max-w-2xl md:mb-10">
+        <p className="hidden text-xs font-medium uppercase tracking-[0.22em] text-gold-deep md:block">
           Relojes Carrasco · Montevideo
         </p>
-        <h1 className="mt-3 font-serif text-4xl leading-tight md:text-5xl">{heading}</h1>
+        <h1 className="font-serif text-3xl leading-tight md:mt-3 md:text-5xl">{heading}</h1>
         {settings.catalogueIntro && (
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-2 hidden text-base leading-relaxed text-muted-foreground sm:block md:mt-4">
             {settings.catalogueIntro}
           </p>
         )}
@@ -119,7 +119,7 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
         </div>
       ) : (
         <>
-          <p className="mb-6 text-sm text-muted-foreground" aria-live="polite">
+          <p className="mb-4 text-sm text-muted-foreground md:mb-6" aria-live="polite">
             {result.total} {result.total === 1 ? "producto" : "productos"}
           </p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-14 xl:grid-cols-4">

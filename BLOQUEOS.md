@@ -5,6 +5,18 @@ issue: este repositorio es público. Las claves van donde indica cada paso.
 
 Última actualización: 18/11/2026
 
+## Urgente para vender: corregir fichas (10 minutos)
+
+Hoy 12 de los 13 relojes no tienen descripción, varias marcas están mal escritas ("Tag Heur",
+"Citzen") y un link termina en "-copia" (en relojería, "copia" suena a réplica). El sitio ya lo
+muestra corregido, pero conviene arreglarlo en la ficha:
+
+1. Panel → **Productos** → arriba, **Revisar fichas**. Para marca, título y link: **Corregir**
+   (un clic). Si el link cambia y lo habías compartido en Instagram, actualizalo ahí.
+2. En cada ficha sin descripción: **Completar la ficha con las fotos** (IA) o 2–3 oraciones
+   propias. Sumá fotos hasta tener 4 o más (esfera, perfil, fondo, broche).
+3. Revisá "Citizen manual": dice manual en el nombre pero el movimiento cargado es automático.
+
 ## Urgente para vender: cargar Instagram y WhatsApp (2 minutos)
 
 Hoy el sitio en producción **no muestra ningún botón de consulta**: ni "Consultar por
@@ -20,6 +32,20 @@ HACÉ ESTO:
    (internacional, sin +)** (solo números, con 598, ej. `59899123456`). Si querés, también
    dirección y email.
 3. Guardá. En unos minutos aparecen los botones en todo el sitio.
+
+## Para vender más: reseñas en el sitio (5 minutos)
+
+Las reseñas de clientes son lo que más tranquiliza a quien compra un reloj usado por internet.
+El sitio ya las muestra en la portada y en cada ficha; solo falta cargarlas.
+
+1. Supabase → **SQL Editor** → **New query** → pegá todo el archivo
+   `supabase/produccion/resenas.sql` → **Run**. No borra ni cambia datos.
+2. Panel → **Reseñas** → **Agregar reseña**. Copiá reseñas **reales** (de Google, Instagram o
+   WhatsApp), con nombre e inicial del apellido, y pedile permiso al cliente.
+   Si tenés ficha de Google, pegá el link: aparece "Ver todas en Google".
+3. Con 3 reseñas o más, el sitio muestra también el promedio de estrellas.
+
+Si no hay reseñas cargadas, el sitio no muestra nada (no queda un bloque vacío).
 
 ## 1. Seguridad (hacer primero)
 

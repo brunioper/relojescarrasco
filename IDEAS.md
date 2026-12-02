@@ -20,6 +20,26 @@ Esfuerzo: bajo (horas), medio (días), alto (semanas). Costo: todo US$ 0 salvo q
 | Portada propia: reloj destacado, marcas, recién llegados y contacto | La raíz del sitio presenta el negocio en vez de saltar directo al catálogo |
 | Vista previa con la marca al compartir links, ícono para la pantalla del iPhone | Los links enviados por WhatsApp o Instagram se ven profesionales |
 
+## Hechas (vidriera que convierte)
+
+| Idea | Por qué ayuda |
+| --- | --- |
+| Marcas y títulos siempre bien escritos en el sitio ("Tag Heur" → "TAG Heuer"), una marca por fila en filtros | Una marca mal escrita en un reloj caro hace dudar de la autenticidad |
+| Línea con lo que hace especial al reloj bajo el título ("Vintage, de 1964 · Automático · 34 mm") | Lo que vende un reloj usado queda arriba, no escondido en la tabla |
+| Descripción automática con los datos cargados cuando la ficha no tiene texto | Ninguna ficha queda vacía; Google también la lee |
+| Etiquetas "Nuevo ingreso" y "Vintage" en las tarjetas, año en cada tarjeta | Da motivos para entrar a la ficha y sensación de movimiento |
+| En el celular: el reloj destacado primero y el botón "Escribinos" siempre arriba | El tráfico de Instagram llega por celular y quiere ver el reloj y escribir |
+| "Ver los 13 relojes" en la portada | Un número concreto invita más que "Ver el catálogo" |
+| Panel → Revisar fichas, con corrección de un clic | Encontrar y arreglar lo que resta confianza sin buscar ficha por ficha |
+| Portada tipo tienda: relojes disponibles en la primera pantalla del celular, marcas como botones | Quien llega de Instagram quiere ver relojes, no leer |
+| Autenticidad, garantía y "lo ves en persona" arriba de todo (antes estaban al final) | Es lo que frena a quien compra un reloj usado por internet |
+| Ficha: botón "Quiero este reloj" grande, descripción antes de la tabla técnica y barra fija "Lo quiero" con el precio | El paso a escribir queda siempre a un toque |
+| Catálogo más compacto en el celular | Los relojes aparecen sin tener que bajar |
+| Reseñas de clientes (Panel → Reseñas): portada, ficha y promedio en la portada desde 3 reseñas | Es lo que más tranquiliza a quien compra un reloj usado; idea tomada de Bob's Watches |
+| "Vendidos recientemente" en la portada | Prueba de que el negocio vende de verdad |
+| "En la muñeca": orientación según el diámetro | Responde la duda de tamaño antes de escribir |
+| "Comprá con tranquilidad" en cada ficha (originalidad, verlo antes, garantía) | Las dudas de compra se responden al lado del botón |
+
 ## Próximas, por prioridad
 
 | # | Idea | Por qué ayuda | Esfuerzo | Costo |

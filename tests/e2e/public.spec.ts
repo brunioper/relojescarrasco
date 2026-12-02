@@ -7,11 +7,12 @@ import { expect, test } from "@playwright/test";
 test.describe("catálogo público", () => {
   test("la portada lleva al catálogo, con precios en formato USD (UYU aprox.)", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Relojes con historia");
-    await expect(page.getByRole("heading", { name: "Recién llegados" })).toBeVisible();
-    await expect(page.locator('main a[href^="/catalogo/"]').first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Relojes originales");
+    await expect(page.getByRole("heading", { name: "Disponibles ahora" })).toBeVisible();
+    // En el celular el destacado del encabezado se oculta: cuenta el primero visible.
+    await expect(page.locator('main a[href^="/catalogo/"]:visible').first()).toBeVisible();
 
-    await page.getByRole("link", { name: "Ver el catálogo" }).click();
+    await page.getByRole("link", { name: /Ver (el catálogo|los \d+ relojes)/ }).first().click();
     await expect(page).toHaveURL(/\/catalogo$/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Catálogo");
 
@@ -58,8 +59,8 @@ test.describe("catálogo público", () => {
     await expect(
       page.locator("text=/conversión aproximada/").first()
     ).toBeVisible();
-    // Botón principal: consulta por Instagram (abre el DM de la cuenta)
-    const instagram = page.getByRole("link", { name: /Consultar por Instagram/ });
+    // Botón principal: "Quiero este reloj" abre el DM de Instagram de la cuenta
+    const instagram = page.getByRole("link", { name: /Quiero este reloj/ });
     await expect(instagram).toBeVisible();
     expect(await instagram.getAttribute("href")).toBe("https://ig.me/m/relojes_carrasco");
     // Botón de WhatsApp con mensaje del producto y link a la ficha
@@ -69,8 +70,10 @@ test.describe("catálogo público", () => {
     expect(href).toContain("wa.me");
     expect(href).toContain(encodeURIComponent("Rolex Datejust 36"));
     expect(href).toContain(encodeURIComponent("/catalogo/rolex-datejust-36-16233"));
-    // Bloque de confianza
-    await expect(page.getByText("Autenticidad verificada")).toBeVisible();
+    // Confianza junto al botón y preguntas de quien compra
+    await expect(page.getByText("Autenticidad verificada y garantía por escrito.")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Comprá con tranquilidad" })).toBeVisible();
+    await expect(page.getByText("¿Los relojes son originales?")).toBeVisible();
     // Especificaciones técnicas
     await expect(page.getByText("Automático").first()).toBeVisible();
   });
