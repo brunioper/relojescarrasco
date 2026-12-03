@@ -12,6 +12,7 @@ import {
   Honeypot,
   InquiryDone,
   InquiryFallback,
+  PrivacyNote,
   SUBMIT,
 } from "@/components/public/inquiry-form";
 import {
@@ -243,6 +244,7 @@ export function SellWatchForm({
       <p className="text-sm text-muted-foreground">
         Te escribimos por WhatsApp y ahí nos mandás las fotos.
       </p>
+      <PrivacyNote />
     </form>
   );
 }
