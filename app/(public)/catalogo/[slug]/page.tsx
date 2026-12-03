@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, ChevronDown, Eye, Minus, ShieldCheck, Truck } from "lucide-react";
 import { brandPath } from "@/lib/seo";
+import { HISTORICAL_SOLD_MIN } from "@/lib/business-facts";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import {
@@ -20,6 +21,7 @@ import {
   fetchCompatibleAccessories,
   fetchProductBySlug,
   fetchRelatedProducts,
+  fetchSoldByBrand,
 } from "@/services/catalogue";
 import { compatibilityLabel, readCompatibility, readPublicVariants } from "@/lib/variants";
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
@@ -102,10 +104,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   if (!product) notFound();
 
   const isAccessory = product.category === "accesorio";
-  const [related, compatibleStraps, latestAccessories] = await Promise.all([
+  const [related, compatibleStraps, latestAccessories, soldSameBrand] = await Promise.all([
     fetchRelatedProducts(product.brand, product.id, product.category, 4),
     isAccessory ? Promise.resolve([]) : fetchCompatibleAccessories(product.brand, 4),
     isAccessory ? Promise.resolve([]) : fetchAccessories(4),
+    // Prueba social cerca del botón: ventas reales de la misma marca.
+    isAccessory ? Promise.resolve([]) : fetchSoldByBrand(product.brand, 60),
   ]);
   // En la ficha de un reloj: primero las correas compatibles con su marca.
   const hasCompatibleStraps = compatibleStraps.length > 0;
@@ -382,7 +386,41 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   <Truck className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
                   Envíos a todo el país.
                 </li>
+                <li className="flex items-center gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-gold-deep" aria-hidden="true" />
+                  Más de {HISTORICAL_SOLD_MIN} relojes vendidos.
+                </li>
               </ul>
+              {soldSameBrand.length > 0 && (
+                <Link
+                  href={brandPath(product.brand)}
+                  className="group/sold flex items-center gap-3 border-y py-3"
+                >
+                  <span className="flex -space-x-2">
+                    {soldSameBrand.slice(0, 4).map((item) => {
+                      const img = productImageUrl(item.cover_image_path);
+                      return img ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          key={item.id}
+                          src={img}
+                          alt=""
+                          loading="lazy"
+                          className="h-10 w-10 rounded-full border-2 border-background bg-muted object-cover grayscale"
+                        />
+                      ) : null;
+                    })}
+                  </span>
+                  <span className="text-sm">
+                    <span className="font-mono text-[0.62rem] uppercase tracking-[0.16em] text-muted-foreground">Archivo</span>
+                    <br />
+                    {soldSameBrand.length === 1
+                      ? `Ya vendimos otro ${product.brand}`
+                      : `Ya vendimos ${soldSameBrand.length} relojes ${product.brand}`}
+                    <span className="ml-1 inline-block transition-transform group-hover/sold:translate-x-0.5" aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              )}
               <p className="text-sm text-muted-foreground">
                 {showInquiry && variants.length === 0
                   ? "Dejás tu nombre y tu WhatsApp, y te escribimos nosotros."
