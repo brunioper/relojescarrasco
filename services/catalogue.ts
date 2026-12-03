@@ -72,7 +72,7 @@ async function variantsOf(brand: string): Promise<string[]> {
 }
 
 const SELECT_CARD_COLUMNS =
-  "id, slug, name, brand, model, reference_number, year_approx, movement, case_material, diameter_mm, condition, includes_box, includes_documentation, status, category, stock_quantity, is_featured, price_usd, published_at, cover_image_path, cover_image_alt" as const;
+  "id, slug, name, brand, model, reference_number, year_approx, movement, case_material, diameter_mm, condition, includes_box, includes_documentation, status, category, stock_quantity, is_featured, price_usd, published_at, cover_image_path, cover_image_alt, images" as const;
 
 export type CatalogueCard = Pick<
   CatalogueProduct,
@@ -97,6 +97,7 @@ export type CatalogueCard = Pick<
   | "published_at"
   | "cover_image_path"
   | "cover_image_alt"
+  | "images"
 >;
 
 export async function fetchCataloguePage(

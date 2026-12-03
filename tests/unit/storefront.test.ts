@@ -274,3 +274,16 @@ describe("Slider de portada", () => {
     expect(pickHeroSlides([{ id: 1, brand: "Rolex" }, { id: 2, brand: "Omega" }]).map((r) => r.id)).toEqual([2]);
   });
 });
+
+describe("Nuevo ingreso", () => {
+  it("dice hace cuánto llegó, solo si es reciente", async () => {
+    const { publishedAgo } = await import("@/lib/product-highlights");
+    const now = new Date(2026, 11, 3, 15, 0);
+    expect(publishedAgo(new Date(2026, 11, 3, 9, 0).toISOString(), now)).toBe("hoy");
+    expect(publishedAgo(new Date(2026, 11, 2, 23, 0).toISOString(), now)).toBe("ayer");
+    expect(publishedAgo(new Date(2026, 10, 30, 12, 0).toISOString(), now)).toBe("hace 3 días");
+    expect(publishedAgo(new Date(2026, 10, 12, 12, 0).toISOString(), now)).toBe("hace 3 semanas");
+    expect(publishedAgo(new Date(2026, 8, 1).toISOString(), now)).toBeNull();
+    expect(publishedAgo(null, now)).toBeNull();
+  });
+});

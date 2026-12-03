@@ -75,6 +75,21 @@ export function cardDetails(product: HighlightProduct & { reference_number?: str
 /** Días que un producto se muestra como "Nuevo ingreso". */
 export const NEW_ARRIVAL_DAYS = 10;
 
+/** "hoy", "ayer", "hace 3 días", "hace 2 semanas" (para el último ingreso). */
+export function publishedAgo(publishedAt: string | null | undefined, now = new Date()): string | null {
+  if (!publishedAt) return null;
+  const published = new Date(publishedAt);
+  if (Number.isNaN(published.getTime())) return null;
+  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const days = Math.round((startOf(now) - startOf(published)) / 86_400_000);
+  if (days < 0) return null;
+  if (days === 0) return "hoy";
+  if (days === 1) return "ayer";
+  if (days < 14) return `hace ${days} días`;
+  if (days < 60) return `hace ${Math.floor(days / 7)} semanas`;
+  return null;
+}
+
 export function isNewArrival(publishedAt: string | null | undefined, now = new Date()): boolean {
   if (!publishedAt) return false;
   const published = new Date(publishedAt).getTime();

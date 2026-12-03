@@ -40,20 +40,24 @@ export function InquiryDialog({
   // Al cerrar se reinicia el formulario (key nueva).
   const [round, setRound] = React.useState(0);
   const headingRef = React.useRef<HTMLDivElement>(null);
+  const [sent, setSent] = React.useState(false);
 
   return (
     <Dialog
       open={open}
       onOpenChange={(value) => {
         setOpen(value);
-        if (!value) setRound((n) => n + 1);
+        if (!value) {
+          setRound((n) => n + 1);
+          setSent(false);
+        }
       }}
     >
       <DialogTrigger asChild>
         <button
           type="button"
           className={cn(
-            "inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primary px-6 text-base font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            "shine inline-flex min-h-12 w-full items-center justify-center gap-2.5 rounded-md bg-primary px-6 text-base font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
             className
           )}
         >
@@ -85,7 +89,7 @@ export function InquiryDialog({
           </div>
         </div>
         <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-7 sm:pb-7">
-          <DialogDescription className="mb-5 text-base text-muted-foreground">
+          <DialogDescription className={sent ? "sr-only" : "mb-5 text-base text-muted-foreground"}>
             Dejanos tu nombre y tu WhatsApp y te escribimos nosotros.
           </DialogDescription>
           <InquiryForm
@@ -100,9 +104,11 @@ export function InquiryDialog({
             fallbackMessage={fallbackMessage}
             instagramUsername={instagramUsername}
             whatsappNumber={whatsappNumber}
+            onSent={() => setSent(true)}
             onDone={() => {
               setOpen(false);
               setRound((n) => n + 1);
+              setSent(false);
             }}
           />
         </div>
