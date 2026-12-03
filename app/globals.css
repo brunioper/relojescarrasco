@@ -258,6 +258,54 @@
 /* Barra de progreso del slider de la portada. */
 @keyframes hero-progress { from { transform: translateY(-50%) scaleX(0); } to { transform: translateY(-50%) scaleX(1); } }
 .hero-progress { animation: hero-progress linear forwards; }
+
+/* ── Detalles de deseo (motion "Premium": 400–600 ms, sin rebote) ──────── */
+
+/* Brillo que cruza el botón principal cada ~7 s, como luz sobre un cristal. */
+.shine { position: relative; overflow: hidden; isolation: isolate; }
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  transform: skewX(-20deg) translateX(0);
+  background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.28), transparent);
+  animation: shine 7s cubic-bezier(0.4, 0, 0.2, 1) 1.8s infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0% { transform: skewX(-20deg) translateX(0); }
+  14%, 100% { transform: skewX(-20deg) translateX(420%); }
+}
+
+/* Punto "en vivo": disponible / recién llegado. */
+.live-dot { position: relative; display: inline-block; border-radius: 9999px; }
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes live-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* Tilde que se dibuja (consulta enviada). */
+.check-draw { stroke-dasharray: 24; stroke-dashoffset: 24; animation: check-draw 520ms cubic-bezier(0.4, 0, 0.2, 1) 180ms forwards; }
+@keyframes check-draw { to { stroke-dashoffset: 0; } }
+.pop-in { animation: pop-in 460ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes pop-in { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ring-out { animation: ring-out 900ms cubic-bezier(0, 0, 0.2, 1) 120ms both; }
+@keyframes ring-out { from { transform: scale(0.8); opacity: 0.7; } to { transform: scale(1.9); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shine::after, .live-dot::after, .ring-out { animation: none; display: none; }
+  .check-draw { animation: none; stroke-dashoffset: 0; }
+  .pop-in { animation: none; }
+}
 .balance-wheel { animation: balance 0.9s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate; }
 @media (prefers-reduced-motion: reduce) {
   .gear-cw-slow,

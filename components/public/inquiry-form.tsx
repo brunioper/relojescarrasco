@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, Instagram, Loader2, MessageCircle } from "lucide-react";
+import { Instagram, Loader2, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createInquiryAction } from "@/app/(public)/consulta-actions";
 import { instagramDmUrl } from "@/lib/inquiry";
@@ -113,8 +113,13 @@ export function InquiryDone({
   const first = name.trim().split(/\s+/)[0];
   return (
     <div className={cn("text-center", className)} role="status" aria-live="polite">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Check className="h-7 w-7" aria-hidden="true" />
+      <span className="relative mx-auto flex h-16 w-16 items-center justify-center">
+        <span className="ring-out absolute inset-0 rounded-full border border-gold" aria-hidden="true" />
+        <span className="pop-in flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path className="check-draw" d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
       </span>
       <p className="mt-5 font-serif text-3xl leading-tight">¡Listo{first ? `, ${first}` : ""}!</p>
       <p className="mx-auto mt-3 max-w-sm text-lg text-muted-foreground">
@@ -194,6 +199,7 @@ export function InquiryForm({
   whatsappNumber,
   autoFocus,
   onDone,
+  onSent,
 }: {
   kind: InquiryKind;
   idPrefix: string;
@@ -210,6 +216,8 @@ export function InquiryForm({
   whatsappNumber?: string | null;
   autoFocus?: boolean;
   onDone?: () => void;
+  /** Aviso al contenedor cuando la consulta quedó guardada. */
+  onSent?: () => void;
 }) {
   const [name, setName] = React.useState("");
   const [phone, setPhone] = React.useState("");
@@ -243,6 +251,7 @@ export function InquiryForm({
     if (kind === "reloj") trackContact("formulario", tracked);
     else trackLead(`consulta-${kind}`);
     setDone(true);
+    onSent?.();
   };
 
   if (done) {

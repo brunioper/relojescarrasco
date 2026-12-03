@@ -322,12 +322,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               />
               <p className="mt-1.5 flex items-center gap-2 text-base">
                 <span
-                  className={`inline-block h-2.5 w-2.5 rounded-full ${
-                    availability === "Reservado" ? "bg-amber-500" : "bg-emerald-600"
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    availability === "Reservado" ? "inline-block bg-amber-500" : "live-dot bg-emerald-600"
                   }`}
                   aria-hidden="true"
                 />
                 {availability}
+                {!isAccessory && availability === "Disponible" && (
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-gold-deep">· Pieza única</span>
+                )}
               </p>
             </div>
 
@@ -591,8 +594,12 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
       {/* Barra fija en el celular: el botón de consulta siempre a mano. */}
       {showInquiry && variants.length === 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur lg:hidden">
-          <div className="mx-auto flex max-w-xl items-center gap-4">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/60 bg-background/80 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(0,0,0,0.08)] backdrop-blur-xl backdrop-saturate-150 lg:hidden">
+          <div className="mx-auto flex max-w-xl items-center gap-3">
+            {galleryImages[0] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={galleryImages[0].url} alt="" className="h-12 w-10 shrink-0 rounded-sm bg-muted object-cover" />
+            )}
             <div className="min-w-0 shrink-0">
               <p className="max-w-[9rem] truncate text-xs text-muted-foreground">{product.name}</p>
               <p className="text-lg font-semibold leading-tight">{formatUsd(product.price_usd)}</p>

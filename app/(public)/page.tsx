@@ -24,7 +24,7 @@ import {
 import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { instagramDmUrl, instagramUsernameFromUrl } from "@/lib/inquiry";
 import { productImageUrl } from "@/lib/storage";
-import { MOVEMENT_LABELS, productHighlights } from "@/lib/product-highlights";
+import { MOVEMENT_LABELS, productHighlights, publishedAgo } from "@/lib/product-highlights";
 import { soldToShow } from "@/lib/business-facts";
 
 export const revalidate = 300;
@@ -44,7 +44,7 @@ const PROMISES = [
 ] as const;
 
 const PRIMARY_BUTTON =
-  "group/btn inline-flex h-13 items-center justify-center gap-3 bg-primary px-8 text-[0.95rem] font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
+  "shine group/btn inline-flex h-13 items-center justify-center gap-3 bg-primary px-8 text-[0.95rem] font-medium tracking-wide text-primary-foreground transition-colors hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 const TEXT_LINK =
   "inline-flex items-center gap-1.5 underline decoration-gold decoration-1 underline-offset-[6px] transition-colors hover:decoration-foreground";
@@ -72,6 +72,9 @@ export default async function HomePage() {
   ]);
 
   const watches = latest.filter((p) => p.category === "reloj");
+  // Último ingreso real (si es de las últimas semanas): frescura, sin inventar urgencia.
+  const arrival = watches.find((p) => p.status === "disponible");
+  const arrivalAgo = arrival ? publishedAgo(arrival.published_at) : null;
   const heroSlides: HeroSlide[] = heroes.flatMap((p) => {
     const imageUrl = productImageUrl(p.cover_image_path);
     if (!imageUrl) return [];
@@ -113,7 +116,8 @@ export default async function HomePage() {
           </span>
           <span className="hidden tabular md:inline">34°53′ S — 56°03′ O</span>
           {facets.watchCount > 0 && (
-            <span className="tabular">
+            <span className="inline-flex items-center gap-2 tabular">
+              <span className="live-dot h-1.5 w-1.5 bg-emerald-600" aria-hidden="true" />
               {facets.watchCount} {facets.watchCount === 1 ? "reloj disponible" : "relojes disponibles"}
             </span>
           )}
@@ -125,11 +129,27 @@ export default async function HomePage() {
           {/* Movimiento mecánico en gris claro, animado: se ve sin hacer scroll. */}
           <MovementBackdrop className="absolute -right-16 -top-10 -z-10 w-[22rem] text-foreground/[0.17] sm:-right-24 sm:w-[38rem] lg:-left-20 lg:right-auto lg:top-1/2 lg:w-[44rem] lg:-translate-y-1/2 lg:text-foreground/[0.24] xl:-left-16" />
 
-          <h1 className="rise rise-1 relative font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:col-span-7 lg:row-start-1 lg:self-end lg:text-[3.9rem] xl:text-[4.3rem]">
-            Relojes originales,
-            <br />
-            <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
-          </h1>
+          <div className="rise rise-1 relative lg:col-span-7 lg:row-start-1 lg:self-end">
+            {arrival && arrivalAgo && (
+              <Link
+                href={`/catalogo/${arrival.slug}`}
+                className="group/new mb-4 inline-flex max-w-full items-center gap-2.5 border border-foreground/10 bg-background/70 py-1.5 pl-2.5 pr-3 font-mono text-[0.62rem] uppercase tracking-[0.14em] backdrop-blur-md transition-colors hover:border-gold sm:text-[0.68rem]"
+              >
+                <span className="live-dot h-1.5 w-1.5 shrink-0 bg-gold" aria-hidden="true" />
+                <span className="shrink-0 text-gold-deep">
+                  Nuevo<span className="hidden sm:inline"> ingreso</span>
+                </span>
+                <span className="truncate normal-case tracking-[0.02em] text-foreground">{arrival.name}</span>
+                <span className="shrink-0 text-muted-foreground">· {arrivalAgo}</span>
+                <ArrowRight className="h-3 w-3 shrink-0 transition-transform group-hover/new:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            )}
+            <h1 className="font-serif text-[2.5rem] leading-[0.98] sm:text-6xl lg:text-[3.9rem] xl:text-[4.3rem]">
+              Relojes originales,
+              <br />
+              <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
+            </h1>
+          </div>
 
           {heroSlides.length > 0 && (
             <>
