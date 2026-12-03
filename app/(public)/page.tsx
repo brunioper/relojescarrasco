@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { formatUsd } from "@/lib/formatting/currency";
+import { HeroSlider, type HeroSlide } from "@/components/public/hero-slider";
+import { HOME_DESCRIPTION, HOME_TITLE, brandPath } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Instagram, MessageCircle } from "lucide-react";
-import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
 import { ReviewStars, ReviewsSection } from "@/components/public/reviews";
-import { RegMarks } from "@/components/public/micro";
 import { MovementBackdrop } from "@/components/public/movement";
 import { CountUp } from "@/components/public/count-up";
 import { LiveClock } from "@/components/public/live-clock";
@@ -15,7 +16,7 @@ import { formatRating, reviewsSummary } from "@/lib/reviews";
 import { getPublicReviews } from "@/services/reviews";
 import {
   fetchCatalogueFacets,
-  fetchHeroProduct,
+  fetchHeroProducts,
   fetchLatestProducts,
   fetchSoldCount,
   fetchSoldProducts,
@@ -29,7 +30,10 @@ import { soldToShow } from "@/lib/business-facts";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
+  title: { absolute: HOME_TITLE },
+  description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
+  openGraph: { title: HOME_TITLE, description: HOME_DESCRIPTION },
 };
 
 /** Las promesas del negocio (confirmadas por el dueño), como índices de una esfera. */
@@ -56,11 +60,11 @@ function SectionLabel({ n, children }: { n: string; children: React.ReactNode })
 }
 
 export default async function HomePage() {
-  const [settings, rate, facets, hero, latest, reviews, sold, soldCount] = await Promise.all([
+  const [settings, rate, facets, heroes, latest, reviews, sold, soldCount] = await Promise.all([
     getPublicSettings(),
     getCatalogueRate(),
     fetchCatalogueFacets(),
-    fetchHeroProduct(),
+    fetchHeroProducts(3),
     fetchLatestProducts(9),
     getPublicReviews(),
     fetchSoldProducts(6),
@@ -68,15 +72,30 @@ export default async function HomePage() {
   ]);
 
   const watches = latest.filter((p) => p.category === "reloj");
-  const heroImage = hero ? productImageUrl(hero.cover_image_path) : null;
-  // En el celular el destacado no se muestra arriba: va primero en la grilla.
-  const available = [
-    ...(hero && hero.category === "reloj" ? [hero] : []),
-    ...watches.filter((p) => p.id !== hero?.id),
-  ].slice(0, 8);
+  const heroSlides: HeroSlide[] = heroes.flatMap((p) => {
+    const imageUrl = productImageUrl(p.cover_image_path);
+    if (!imageUrl) return [];
+    const specs: [string, string][] = [];
+    if (p.year_approx) specs.push(["Año", String(p.year_approx)]);
+    if (p.diameter_mm) specs.push(["Caja", `${p.diameter_mm} mm`]);
+    const movement = p.movement && p.movement !== "otro" ? MOVEMENT_LABELS[p.movement] : undefined;
+    if (movement) specs.push(["Mov.", movement]);
+    return [
+      {
+        slug: p.slug,
+        brand: p.brand,
+        name: p.name,
+        imageUrl,
+        alt: p.cover_image_alt ?? p.name,
+        priceLabel: formatUsd(p.price_usd),
+        specs,
+        highlights: productHighlights(p).slice(0, 3).join(" · "),
+      },
+    ];
+  });
+  const available = watches.slice(0, 8);
 
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
-  const heroHighlights = hero ? productHighlights(hero).slice(0, 3) : [];
   const rating = reviewsSummary(reviews.items);
   const seeAll = facets.watchCount > 1 ? "Ver todos los relojes" : "Ver el catálogo";
   const brands = facets.brands.slice(0, 14);
@@ -112,97 +131,20 @@ export default async function HomePage() {
             <span className="text-muted-foreground">revisados uno{"\u00a0"}por{"\u00a0"}uno.</span>
           </h1>
 
-          {hero && heroImage && (
+          {heroSlides.length > 0 && (
             <>
-              {/* Celular: composición de ficha técnica (datos a la izquierda, foto a la derecha). */}
-              <Link
-                href={`/catalogo/${hero.slug}`}
-                className="rise rise-2 group relative grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4 focus-visible:outline-none lg:hidden"
-              >
-                <div className="flex min-w-0 flex-col border-t border-foreground pt-2">
-                  <p className="flex justify-between font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">
-                    <span>Fig. 01</span>
-                    <span>Destacado</span>
-                  </p>
-                  <p className="mt-3 font-mono text-[0.6rem] uppercase tracking-[0.16em] text-muted-foreground">{hero.brand}</p>
-                  <p className="mt-1 text-[1.05rem] font-medium leading-[1.15] tracking-[-0.02em]">{hero.name}</p>
-                  <dl className="mt-3 space-y-1 font-mono text-[0.6rem] uppercase tracking-[0.08em]">
-                    {[
-                      ["Año", hero.year_approx ? String(hero.year_approx) : null],
-                      ["Caja", hero.diameter_mm ? `${hero.diameter_mm} mm` : null],
-                      ["Mov.", hero.movement && hero.movement !== "otro" ? (MOVEMENT_LABELS[hero.movement] ?? null) : null],
-                    ]
-                      .filter(([, v]) => v)
-                      .map(([k, v]) => (
-                        <div key={k} className="flex justify-between gap-2 border-b border-dashed border-foreground/15 pb-1">
-                          <dt className="text-muted-foreground">{k}</dt>
-                          <dd className="truncate text-foreground">{v}</dd>
-                        </div>
-                      ))}
-                  </dl>
-                  <div className="mt-auto pt-3">
-                    <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">Precio</p>
-                    <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular" />
-                    <p className="mt-1 inline-flex items-center gap-1 text-xs underline decoration-gold underline-offset-4">
-                      Ver reloj <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                    </p>
-                  </div>
-                </div>
-                <div className="relative">
-                  <RegMarks offset="-8px" />
-                  <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-                    <Image
-                      src={heroImage}
-                      alt={hero.cover_image_alt ?? hero.name}
-                      fill
-                      priority
-                      sizes="60vw"
-                      className="object-cover"
-                    />
-                  </div>
-                </div>
-              </Link>
-
-              {/* Compu: el destacado grande a la derecha. */}
-              <Link
-                href={`/catalogo/${hero.slug}`}
-                className="rise rise-2 group relative hidden focus-visible:outline-none lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:block lg:self-center"
-              >
-                <div className="relative">
-                  <RegMarks />
-                  <div className="relative aspect-[4/5] overflow-hidden bg-muted">
-                    <div className="scroll-drift absolute inset-[-6%]">
-                      <Image
-                        src={heroImage}
-                        alt={hero.cover_image_alt ?? hero.name}
-                        fill
-                        sizes="40vw"
-                        className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
-                  <div className="min-w-0">
-                    <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-muted-foreground">
-                      Fig. 01 — Destacado · {hero.brand}
-                    </p>
-                    <p className="mt-1 font-serif text-2xl leading-tight">{hero.name}</p>
-                    {heroHighlights.length > 0 && (
-                      <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">
-                        {heroHighlights.join(" · ")}
-                      </p>
-                    )}
-                  </div>
-                  <CataloguePrice priceUsd={hero.price_usd} catalogueRate={rate} showUyu={false} size="md" className="tabular shrink-0" />
-                </div>
-              </Link>
+              <HeroSlider slides={heroSlides} layout="mobile" className="rise rise-2 relative lg:hidden" />
+              <HeroSlider
+                slides={heroSlides}
+                layout="desktop"
+                className="rise rise-2 relative hidden lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:block lg:self-center"
+              />
             </>
           )}
 
           <div className="rise rise-3 relative flex max-w-md flex-col lg:col-span-7 lg:row-start-2 lg:mt-10 lg:self-start">
             <p className="order-2 mt-4 text-[0.95rem] leading-relaxed text-muted-foreground sm:text-base lg:order-none lg:mt-0 lg:text-lg">
-              Nuevos, usados y vintage, con garantía. Los podés ver en persona antes de comprar.
+              Nuevos, usados y vintage, con garantía. Los ves en persona en Carrasco o te los enviamos a todo el país.
             </p>
             <div className="order-1 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-8 lg:order-none lg:mt-7">
               <Link href="/catalogo" className={`${PRIMARY_BUTTON} w-full sm:w-auto`}>
@@ -272,7 +214,7 @@ export default async function HomePage() {
                 {[...brands, ...brands].map((brand, i) => (
                   <li key={`${brand}-${i}`} aria-hidden={i >= brands.length ? true : undefined}>
                     <Link
-                      href={`/catalogo?marca=${encodeURIComponent(brand)}`}
+                      href={brandPath(brand)}
                       tabIndex={i >= brands.length ? -1 : undefined}
                       className="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
                     >

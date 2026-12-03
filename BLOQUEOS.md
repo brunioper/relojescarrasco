@@ -33,6 +33,22 @@ HACÉ ESTO:
    dirección y email.
 3. Guardá. En unos minutos aparecen los botones en todo el sitio.
 
+## Aparecer en Google en Uruguay (30 minutos, una sola vez)
+
+El sitio ya tiene una página por marca (`/relojes/omega`, `/relojes/rolex`…), una de
+`/relojes-vintage` y el mapa del sitio con todas. Para que Google las encuentre rápido:
+
+1. **Google Search Console** (search.google.com/search-console) → Agregar propiedad →
+   *Dominio* `relojescarrasco.com` → seguí los pasos para verificar (un registro TXT donde
+   compraste el dominio). Después: **Sitemaps** → escribí `sitemap.xml` → Enviar.
+2. **Perfil de Empresa de Google** (business.google.com): es lo que más pesa para
+   "relojes montevideo". Categoría "Tienda de relojes", zona Carrasco, link a la web, fotos
+   reales y horario. Pedile a cada cliente una reseña ahí.
+3. Cada reloj que cargues con **marca, modelo, referencia y año** bien escritos suma: esos
+   datos van al título y a la descripción que ve Google.
+
+Los resultados en Google tardan semanas, no días.
+
 ## Consultas con WhatsApp (2 minutos, hacerlo ANTES de mergear #15)
 
 "Quiero este reloj", Contacto y "Vendé tu reloj" ya no mandan a la gente a pegar un mensaje en

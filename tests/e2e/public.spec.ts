@@ -38,14 +38,15 @@ test.describe("catálogo público", () => {
   test("búsqueda y filtros funcionan por URL (server-side)", async ({ page }) => {
     await page.goto("/catalogo?q=rolex");
     await expect(page.getByRole("link", { name: /Rolex Datejust/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Omega/ })).toHaveCount(0);
+    // Solo resultados (el pie tiene links "Relojes por marca").
+    await expect(page.locator("main").getByRole("link", { name: /Omega/ })).toHaveCount(0);
 
     await page.goto("/catalogo?marca=Tissot");
     await expect(page.getByRole("link", { name: /Tissot PRX/ })).toBeVisible();
 
     await page.goto("/catalogo?min=3000");
     await expect(page.getByRole("link", { name: /Rolex Datejust/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Tissot PRX/ })).toHaveCount(0);
+    await expect(page.locator("main").getByRole("link", { name: /Tissot PRX/ })).toHaveCount(0);
   });
 
   test("la página de detalle muestra precio, especificaciones y WhatsApp", async ({ page }) => {

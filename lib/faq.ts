@@ -1,7 +1,8 @@
 /**
  * Preguntas de quien compra un reloj. Se usan en /autenticidad-y-garantia
  * (con JSON-LD de FAQPage) y, las primeras, en cada ficha de reloj.
- * Solo afirman lo que el negocio garantiza: no prometen plazos ni envíos.
+ * Solo afirman lo que el negocio confirmó (envíos a todo el país, sin
+ * prometer costos ni plazos).
  */
 export const BUYER_FAQ = [
   {
@@ -15,6 +16,10 @@ export const BUYER_FAQ = [
   {
     q: "¿Qué garantía tienen los relojes?",
     a: "Cada reloj se entrega revisado, en funcionamiento y con garantía por escrito. El plazo y las condiciones dependen de cada pieza: te los confirmamos antes de la compra y quedan detallados en el comprobante.",
+  },
+  {
+    q: "¿Hacen envíos?",
+    a: "Sí, enviamos a todo el país. Si preferís, también lo podés ver y retirar en persona en Carrasco, Montevideo.",
   },
   {
     q: "¿En qué moneda están los precios?",

@@ -5,6 +5,9 @@ import { createAnonClient } from "@/lib/supabase/server";
 import { brandLabel, brandVariants, displayName, uniqueBrands } from "@/lib/brands";
 import type { CatalogueProduct, SoldProduct } from "@/types/supabase";
 import { readCompatibility, readPublicVariants } from "@/lib/variants";
+import { brandSlug } from "@/lib/seo";
+import { pickHeroSlides } from "@/lib/hero";
+import { VINTAGE_AGE_YEARS } from "@/lib/product-highlights";
 import {
   PRICE_RANGES,
   SIZE_RANGES,
@@ -187,12 +190,8 @@ export async function fetchFeaturedProducts(limit = 4): Promise<CatalogueCard[]>
   return presentAll(data as CatalogueCard[]);
 }
 
-/**
- * Reloj de la portada (pedido del dueño, 2026-12-02): el SEGUNDO reloj
- * disponible de mayor valor, con foto. Si hay uno solo, ese. Así la
- * portada no depende de cuál fue el último que se subió.
- */
-export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
+/** Slider de portada: ver lib/hero.ts (2º, 3º y 4º más caros, marcas distintas). */
+export async function fetchHeroProducts(count = 3): Promise<CatalogueCard[]> {
   const supabase = createAnonClient();
   const { data } = await supabase
     .from("public_catalogue_products")
@@ -201,9 +200,8 @@ export async function fetchHeroProduct(): Promise<CatalogueCard | null> {
     .eq("status", "disponible")
     .not("cover_image_path", "is", null)
     .order("price_usd", { ascending: false })
-    .limit(2);
-  const rows = presentAll((data ?? []) as CatalogueCard[]);
-  return rows[1] ?? rows[0] ?? null;
+    .limit(30);
+  return pickHeroSlides(presentAll((data ?? []) as CatalogueCard[]), count);
 }
 
 export async function fetchLatestProducts(limit = 8): Promise<CatalogueCard[]> {
@@ -377,4 +375,66 @@ export async function fetchAllSlugs(): Promise<{ slug: string; updated_at: strin
     .from("public_catalogue_products")
     .select("slug, updated_at");
   return data ?? [];
+}
+
+export type BrandSummary = { brand: string; slug: string; available: number; sold: number };
+
+/**
+ * Marcas con relojes en el sitio (disponibles o vendidos), para las
+ * páginas /relojes/<marca>, el sitemap y los links del pie.
+ */
+export const fetchBrandIndex = cache(async (): Promise<BrandSummary[]> => {
+  const supabase = createAnonClient();
+  const [{ data: live }, { data: sold }] = await Promise.all([
+    supabase.from("public_catalogue_products").select("brand, category"),
+    supabase.from("public_sold_products").select("brand"),
+  ]);
+  const byKey = new Map<string, BrandSummary>();
+  const add = (raw: string | null | undefined, field: "available" | "sold") => {
+    const label = brandLabel(raw);
+    if (!label) return;
+    const slug = brandSlug(label);
+    if (!slug) return;
+    const entry = byKey.get(slug) ?? { brand: label, slug, available: 0, sold: 0 };
+    entry[field] += 1;
+    byKey.set(slug, entry);
+  };
+  for (const row of live ?? []) if (row.category === "reloj") add(row.brand, "available");
+  for (const row of sold ?? []) add((row as { brand: string | null }).brand, "sold");
+  return [...byKey.values()].sort((a, b) => b.available - a.available || b.sold - a.sold || a.brand.localeCompare(b.brand, "es"));
+});
+
+/** Relojes disponibles de una marca (todas las formas en que esté cargada). */
+export async function fetchBrandWatches(brand: string, limit = 48): Promise<CatalogueCard[]> {
+  const { data, error } = await createAnonClient()
+    .from("public_catalogue_products")
+    .select(SELECT_CARD_COLUMNS)
+    .in("brand", await variantsOf(brand))
+    .eq("category", "reloj")
+    .order("published_at", { ascending: false, nullsFirst: false })
+    .limit(limit);
+  if (error) return [];
+  return presentAll(data as CatalogueCard[]);
+}
+
+/** Vendidos de una marca (prueba social en su página). */
+export async function fetchSoldByBrand(brand: string, limit = 12): Promise<SoldCard[]> {
+  const sold = await fetchSoldProducts(60);
+  const key = brandSlug(brandLabel(brand));
+  return sold.filter((item) => brandSlug(item.brand) === key).slice(0, limit);
+}
+
+/** Relojes vintage disponibles (30 años o más). */
+export async function fetchVintageWatches(limit = 48): Promise<CatalogueCard[]> {
+  const maxYear = new Date().getFullYear() - VINTAGE_AGE_YEARS;
+  const { data, error } = await createAnonClient()
+    .from("public_catalogue_products")
+    .select(SELECT_CARD_COLUMNS)
+    .eq("category", "reloj")
+    .gt("year_approx", 1800)
+    .lte("year_approx", maxYear)
+    .order("year_approx", { ascending: true })
+    .limit(limit);
+  if (error) return [];
+  return presentAll(data as CatalogueCard[]);
 }

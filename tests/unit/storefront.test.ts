@@ -239,3 +239,38 @@ describe("Validación de consultas", () => {
     expect(inquirySchema.safeParse({ kind: "spam", name: "Ana", phone: "099 123 456" }).success).toBe(false);
   });
 });
+
+describe("SEO: páginas por marca", () => {
+  it("arma URLs limpias para cada marca", async () => {
+    const { brandSlug, brandPath, brandTitle, brandDescription } = await import("@/lib/seo");
+    expect(brandSlug("TAG Heuer")).toBe("tag-heuer");
+    expect(brandSlug("Patek Philippe")).toBe("patek-philippe");
+    expect(brandSlug("Universal Genève")).toBe("universal-geneve");
+    expect(brandSlug("A. Lange & Söhne")).toBe("a-lange-y-sohne");
+    expect(brandPath("Omega")).toBe("/relojes/omega");
+    expect(brandTitle("Rolex")).toBe("Relojes Rolex en Uruguay");
+    expect(brandDescription("Omega", 3)).toContain("3 relojes Omega disponibles");
+    expect(brandDescription("Omega", 0)).toContain("todo Uruguay");
+  });
+});
+
+describe("Slider de portada", () => {
+  it("toma el 2º, 3º y 4º más caros, siempre de marcas distintas", async () => {
+    const { pickHeroSlides } = await import("@/lib/hero");
+    const rows = [
+      { id: 1, brand: "Rolex" },
+      { id: 2, brand: "Omega" },
+      { id: 3, brand: "Omega" },
+      { id: 4, brand: "TAG Heuer" },
+      { id: 5, brand: "Tag Heuer" },
+      { id: 6, brand: "Longines" },
+      { id: 7, brand: "Seiko" },
+    ];
+    expect(pickHeroSlides(rows).map((r) => r.id)).toEqual([2, 4, 6]);
+    // El más caro no entra aunque su marca no se repita después.
+    expect(pickHeroSlides(rows).some((r) => r.id === 1)).toBe(false);
+    expect(pickHeroSlides([{ id: 1, brand: "Rolex" }]).map((r) => r.id)).toEqual([1]);
+    expect(pickHeroSlides([])).toEqual([]);
+    expect(pickHeroSlides([{ id: 1, brand: "Rolex" }, { id: 2, brand: "Omega" }]).map((r) => r.id)).toEqual([2]);
+  });
+});
