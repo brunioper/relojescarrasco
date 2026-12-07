@@ -539,6 +539,66 @@ export type Database = {
         };
         Relationships: [];
       };
+      promotions: {
+        Row: {
+          id: string;
+          name: string;
+          headline: string | null;
+          percent_off: number;
+          starts_at: string;
+          ends_at: string;
+          applies_to_all_watches: boolean;
+          is_active: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          name: string;
+          headline?: string | null;
+          percent_off: number;
+          starts_at: string;
+          ends_at: string;
+          applies_to_all_watches?: boolean;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          name?: string;
+          headline?: string | null;
+          percent_off?: number;
+          starts_at?: string;
+          ends_at?: string;
+          applies_to_all_watches?: boolean;
+          is_active?: boolean;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      promotion_products: {
+        Row: { promotion_id: string; product_id: string };
+        Insert: { promotion_id: string; product_id: string };
+        Update: { promotion_id?: string; product_id?: string };
+        Relationships: [
+          {
+            foreignKeyName: "promotion_products_promotion_id_fkey";
+            columns: ["promotion_id"];
+            isOneToOne: false;
+            referencedRelation: "promotions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "promotion_products_product_id_fkey";
+            columns: ["product_id"];
+            isOneToOne: false;
+            referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       inquiries: {
         Row: {
           id: string;
@@ -549,6 +609,8 @@ export type Database = {
           phone: string;
           message: string | null;
           status: Database["public"]["Enums"]["inquiry_status"];
+          quoted_price_usd: number | null;
+          promotion_name: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -1456,6 +1518,19 @@ export type Database = {
       };
     };
     Views: {
+      public_active_promotion: {
+        Row: {
+          id: string;
+          name: string;
+          headline: string | null;
+          percent_off: number;
+          starts_at: string;
+          ends_at: string;
+          applies_to_all_watches: boolean;
+          product_ids: Json;
+        };
+        Relationships: [];
+      };
       public_catalogue_products: {
         Row: {
           id: string;
@@ -1752,6 +1827,7 @@ export type ProductVariant = Tables<"product_variants">;
 export type ProductCompatibility = Tables<"product_compatibility">;
 export type OrderRequest = Tables<"order_requests">;
 export type Inquiry = Tables<"inquiries">;
+export type Promotion = Tables<"promotions">;
 export type InquiryKind = Enums<"inquiry_kind">;
 export type InquiryStatus = Enums<"inquiry_status">;
 export type InstagramImportStatus =

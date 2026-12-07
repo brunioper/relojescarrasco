@@ -91,6 +91,7 @@ export default async function HomePage() {
         imageUrl,
         alt: p.cover_image_alt ?? p.name,
         priceLabel: formatUsd(p.price_usd),
+        promoProduct: { id: p.id, category: p.category, price_usd: p.price_usd },
         specs,
         highlights: productHighlights(p).slice(0, 3).join(" · "),
       },

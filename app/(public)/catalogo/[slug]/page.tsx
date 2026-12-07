@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, ChevronDown, Eye, Minus, ShieldCheck, Truck } from "lucide-react";
 import { brandPath } from "@/lib/seo";
+import { promoFor } from "@/lib/promo";
+import { fetchActivePromotion } from "@/services/promotions";
+import { PromoPrice, PromoPriceBlock } from "@/components/public/promo";
 import { HISTORICAL_SOLD_MIN } from "@/lib/business-facts";
 import { CataloguePrice } from "@/components/products/catalogue-price";
 import { ProductCard } from "@/components/products/product-card";
@@ -94,14 +97,18 @@ function Fact({ label, included }: { label: string; included: boolean }) {
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const [product, settings, rate, reviews] = await Promise.all([
+  const [product, settings, rate, reviews, promo] = await Promise.all([
     fetchProductBySlug(slug),
     getPublicSettings(),
     getCatalogueRate(),
     getPublicReviews(),
+    fetchActivePromotion(),
   ]);
 
   if (!product) notFound();
+  // Promoción vigente al generar la página (para Google); en pantalla se actualiza sola.
+  const deal = promoFor(promo, product, Date.now());
+  const promoProduct = { id: product.id, category: product.category, price_usd: product.price_usd };
 
   const isAccessory = product.category === "accesorio";
   const [related, compatibleStraps, latestAccessories, soldSameBrand] = await Promise.all([
@@ -175,6 +182,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     productId: product.id,
     productName: product.name,
     priceLabel: formatUsd(product.price_usd),
+    priceProduct: promoProduct,
     imageUrl: galleryImages[0]?.url ?? null,
     fallbackMessage: inquiryMessage,
     instagramUsername,
@@ -214,7 +222,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       "@type": "Offer",
       url: productUrl,
       priceCurrency: "USD",
-      price: product.price_usd,
+      price: deal ? deal.price : product.price_usd,
+      ...(deal ? { priceValidUntil: deal.endsAt.slice(0, 10) } : {}),
       availability:
         isAccessory || product.status === "disponible"
           ? "https://schema.org/InStock"
@@ -318,12 +327,18 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             )}
 
             <div className="mt-5">
-              <CataloguePrice
-                priceUsd={product.price_usd}
+              <PromoPriceBlock
+                product={promoProduct}
                 catalogueRate={settings.showUyuConversion ? rate : null}
-                size="lg"
-                className="tabular"
-              />
+                showUyu={settings.showUyuConversion}
+              >
+                <CataloguePrice
+                  priceUsd={product.price_usd}
+                  catalogueRate={settings.showUyuConversion ? rate : null}
+                  size="lg"
+                  className="tabular"
+                />
+              </PromoPriceBlock>
               <p className="mt-1.5 flex items-center gap-2 text-base">
                 <span
                   className={`h-2.5 w-2.5 rounded-full ${
@@ -640,7 +655,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
             )}
             <div className="min-w-0 shrink-0">
               <p className="max-w-[9rem] truncate text-xs text-muted-foreground">{product.name}</p>
-              <p className="text-lg font-semibold leading-tight">{formatUsd(product.price_usd)}</p>
+              <PromoPrice product={promoProduct} catalogueRate={null} showUyu={false} size="md" className="leading-tight" />
             </div>
             <div className="flex-1">
               <InquiryDialog {...inquiryDialogProps} label={isAccessory ? "Consultar" : "Lo quiero"} />

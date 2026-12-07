@@ -12,6 +12,9 @@ import { getCatalogueRate, getPublicSettings } from "@/services/settings";
 import { parseCatalogueParams } from "@/lib/catalogue-params";
 import { CURRENCY_DISCLAIMER } from "@/lib/formatting/currency";
 import { brandDescription, brandPath, brandTitle } from "@/lib/seo";
+import { isPromoRunning } from "@/lib/promo";
+import { fetchActivePromotion } from "@/services/promotions";
+import { Countdown } from "@/components/public/promo";
 
 export const revalidate = 120;
 
@@ -50,13 +53,15 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
   const params = await searchParams;
   const filters = parseCatalogueParams(params);
 
-  const [settings, rate, facets, result, sold] = await Promise.all([
+  const [settings, rate, facets, result, sold, promo] = await Promise.all([
     getPublicSettings(),
     getCatalogueRate(),
     fetchCatalogueFacets(),
     fetchCataloguePage(filters),
     filters.category === "accesorio" ? Promise.resolve([]) : fetchSoldProducts(8),
+    fetchActivePromotion(),
   ]);
+  const renderedAt = Date.now();
 
   const buildPageHref = (page: number) => {
     const url = new URLSearchParams();
@@ -117,6 +122,24 @@ export default async function CataloguePage({ searchParams }: { searchParams: Se
         </div>
       ) : (
         <>
+          {promo && isPromoRunning(promo, renderedAt) && filters.category !== "accesorio" && (
+            <div className="mb-6 flex flex-col gap-3 border border-gold/50 bg-gradient-to-r from-gold/10 to-transparent p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-base">
+                <span className="shine mr-2 bg-foreground px-2 py-0.5 font-mono text-xs text-gold">−{promo.percentOff}%</span>
+                <span className="font-medium">{promo.name}</span>
+                <span className="text-muted-foreground">
+                  {" "}· {promo.appliesToAllWatches ? "en todos los relojes" : "en relojes seleccionados"} · termina en{" "}
+                </span>
+                <Countdown to={promo.endsAt} className="font-mono text-sm" />
+              </p>
+              <Link
+                href={filters.promo ? "/catalogo" : "/catalogo?promo=1"}
+                className="shrink-0 font-mono text-xs uppercase tracking-[0.14em] underline underline-offset-4"
+              >
+                {filters.promo ? "Ver todos los relojes" : "Ver solo la promoción"}
+              </Link>
+            </div>
+          )}
           <p className="mb-4 text-sm text-muted-foreground md:mb-6" aria-live="polite">
             {result.total} {result.total === 1 ? "producto" : "productos"}
           </p>

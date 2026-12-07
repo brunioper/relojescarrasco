@@ -4,6 +4,8 @@ import * as React from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { InquiryForm } from "@/components/public/inquiry-form";
 import { cn } from "@/lib/utils";
+import { usePromoPriceLabel } from "@/components/public/promo";
+import type { PromoProduct } from "@/lib/promo";
 import type { TrackedProduct } from "@/lib/analytics";
 
 /**
@@ -15,6 +17,7 @@ export function InquiryDialog({
   productId,
   productName,
   priceLabel,
+  priceProduct,
   imageUrl,
   tracked,
   fallbackMessage,
@@ -27,6 +30,8 @@ export function InquiryDialog({
   productId: string;
   productName: string;
   priceLabel?: string;
+  /** Para mostrar el precio de promoción si hay una vigente. */
+  priceProduct?: PromoProduct;
   imageUrl?: string | null;
   tracked: TrackedProduct;
   fallbackMessage: string;
@@ -37,6 +42,7 @@ export function InquiryDialog({
   children?: React.ReactNode;
 }) {
   const [open, setOpen] = React.useState(false);
+  const promoLabel = usePromoPriceLabel(priceProduct ?? { id: "", category: "", price_usd: null });
   // Al cerrar se reinicia el formulario (key nueva).
   const [round, setRound] = React.useState(0);
   const headingRef = React.useRef<HTMLDivElement>(null);
@@ -85,7 +91,7 @@ export function InquiryDialog({
           <div className="min-w-0">
             <p className="font-mono text-[0.65rem] uppercase tracking-[0.18em] text-muted-foreground">Consulta</p>
             <DialogTitle className="mt-0.5 text-lg font-medium leading-snug">{productName}</DialogTitle>
-            {priceLabel && <p className="text-base text-muted-foreground tabular">{priceLabel}</p>}
+            {(promoLabel ?? priceLabel) && <p className="text-base text-muted-foreground tabular">{promoLabel ?? priceLabel}</p>}
           </div>
         </div>
         <div className="px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-5 sm:px-7 sm:pb-7">

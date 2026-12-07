@@ -10,6 +10,8 @@ import { PageChrome } from "@/components/public/page-chrome";
 import { siteUrl } from "@/lib/site";
 import { HOME_DESCRIPTION, SHIPPING_LINE, brandPath } from "@/lib/seo";
 import { fetchBrandIndex } from "@/services/catalogue";
+import { fetchActivePromotion } from "@/services/promotions";
+import { PromoBar, PromoProvider } from "@/components/public/promo";
 
 const NAV_LINKS = [
   { href: "/catalogo", label: "Catálogo" },
@@ -20,7 +22,13 @@ const NAV_LINKS = [
 ] as const;
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, brandIndex] = await Promise.all([getPublicSettings(), fetchBrandIndex()]);
+  const [settings, brandIndex, promo] = await Promise.all([
+    getPublicSettings(),
+    fetchBrandIndex(),
+    fetchActivePromotion(),
+  ]);
+  // Hora del render: el navegador la corrige al abrir la página.
+  const serverNow = Date.now();
   const footerBrands = brandIndex.slice(0, 10);
   const instagramUsername = instagramUsernameFromUrl(settings.instagramUrl);
   const base = siteUrl(settings.siteUrl);
@@ -49,8 +57,10 @@ export default async function PublicLayout({ children }: { children: React.React
   };
 
   return (
+    <PromoProvider promo={promo} serverNow={serverNow}>
     <div className="flex min-h-dvh flex-col">
       <JsonLd data={storeJsonLd} />
+      <PromoBar />
       <a
         href="#contenido"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground"
@@ -286,5 +296,6 @@ export default async function PublicLayout({ children }: { children: React.React
       {/* Medición de campañas: solo en el sitio público, nunca en el panel. */}
       <MetaPixel />
     </div>
+    </PromoProvider>
   );
 }

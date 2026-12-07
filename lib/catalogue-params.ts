@@ -56,6 +56,8 @@ export type CatalogueFilters = {
   docs?: boolean;
   status?: "disponible" | "reservado";
   category?: "reloj" | "accesorio";
+  /** Solo los productos de la promoción vigente. */
+  promo?: boolean;
   sort: CatalogueSort;
   page: number;
 };
@@ -108,6 +110,7 @@ export function parseCatalogueParams(params: RawParams): CatalogueFilters {
     docs: readParam(params, "papeles") === "1" ? true : undefined,
     status: oneOf(readParam(params, "estado"), ["disponible", "reservado"] as const),
     category: oneOf(readParam(params, "tipo"), ["reloj", "accesorio"] as const),
+    promo: readParam(params, "promo") === "1" ? true : undefined,
     sort: oneOf(readParam(params, "orden"), CATALOGUE_SORTS) ?? "newest",
     page,
   };

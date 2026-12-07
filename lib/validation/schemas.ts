@@ -282,6 +282,38 @@ export const inquirySchema = z.object({
 export type InquiryInput = z.infer<typeof inquirySchema>;
 
 // ------------------------------------------------------------
+// Promoción (Navidad, fechas especiales)
+// ------------------------------------------------------------
+export const promotionSchema = z
+  .object({
+    id: uuidSchema.nullable().optional(),
+    name: z.string().trim().min(2, "Poné un nombre (ej.: Navidad).").max(40),
+    headline: z
+      .string()
+      .trim()
+      .max(120)
+      .transform((v) => (v === "" ? null : v))
+      .nullable()
+      .optional(),
+    percent_off: z.coerce.number().int("Usá un número entero.").min(1, "Mínimo 1%.").max(70, "Máximo 70%."),
+    starts_at: z.string().datetime({ offset: true, message: "Fecha de inicio inválida." }),
+    ends_at: z.string().datetime({ offset: true, message: "Fecha de fin inválida." }),
+    applies_to_all_watches: z.boolean(),
+    product_ids: z.array(uuidSchema).max(500).default([]),
+    is_active: z.boolean().default(true),
+  })
+  .refine((d) => Date.parse(d.ends_at) > Date.parse(d.starts_at), {
+    message: "La fecha de fin tiene que ser después del inicio.",
+    path: ["ends_at"],
+  })
+  .refine((d) => d.applies_to_all_watches || d.product_ids.length > 0, {
+    message: "Elegí al menos un reloj (o marcá “todos los relojes”).",
+    path: ["product_ids"],
+  });
+
+export type PromotionInput = z.infer<typeof promotionSchema>;
+
+// ------------------------------------------------------------
 // Gasto general
 // ------------------------------------------------------------
 export const generalExpenseSchema = z.object({
