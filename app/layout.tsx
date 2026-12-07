@@ -27,6 +27,9 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
+  // Solo letras y números (el código que da Meta); cualquier otra cosa se ignora.
+  const rawVerification = process.env.META_DOMAIN_VERIFICATION?.trim() ?? "";
+  const metaDomainVerification = /^[a-z0-9]{10,64}$/i.test(rawVerification) ? rawVerification : null;
 
   return {
     metadataBase: new URL(siteUrl(settings.siteUrl)),
@@ -35,6 +38,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: `%s — ${settings.businessName}`,
     },
     description: settings.seoDescription,
+    // Verificación del dominio en Meta (Business Manager → Dominios → etiqueta meta).
+    ...(metaDomainVerification ? { other: { "facebook-domain-verification": metaDomainVerification } } : {}),
     openGraph: {
       type: "website",
       locale: "es_UY",
