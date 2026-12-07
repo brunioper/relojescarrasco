@@ -7,6 +7,8 @@ import type { CatalogueProduct, SoldProduct } from "@/types/supabase";
 import { readCompatibility, readPublicVariants } from "@/lib/variants";
 import { brandSlug } from "@/lib/seo";
 import { pickHeroSlides } from "@/lib/hero";
+import { isPromoRunning } from "@/lib/promo";
+import { fetchActivePromotion } from "@/services/promotions";
 import { VINTAGE_AGE_YEARS } from "@/lib/product-highlights";
 import {
   PRICE_RANGES,
@@ -145,6 +147,15 @@ export async function fetchCataloguePage(
   if (filters.box !== undefined) query = query.eq("includes_box", filters.box);
   if (filters.docs !== undefined) query = query.eq("includes_documentation", filters.docs);
   if (filters.status) query = query.eq("status", filters.status);
+  if (filters.promo) {
+    // Sin promoción corriendo, el filtro no se aplica (mejor el catálogo que una página vacía).
+    const promo = await fetchActivePromotion();
+    if (promo && isPromoRunning(promo, Date.now())) {
+      query = promo.appliesToAllWatches
+        ? query.eq("category", "reloj")
+        : query.in("id", promo.productIds.length > 0 ? promo.productIds : ["00000000-0000-0000-0000-000000000000"]);
+    }
+  }
   if (filters.minPrice !== undefined) query = query.gte("price_usd", filters.minPrice);
   if (filters.maxPrice !== undefined) query = query.lte("price_usd", filters.maxPrice);
 

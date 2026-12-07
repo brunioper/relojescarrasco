@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Watch } from "lucide-react";
-import { CataloguePrice } from "@/components/products/catalogue-price";
+import { PromoBadge, PromoPrice } from "@/components/public/promo";
 import { productImageUrl } from "@/lib/storage";
 import type { CatalogueCard } from "@/services/catalogue";
 import { cardDetails, isNewArrival, isVintage } from "@/lib/product-highlights";
@@ -86,6 +86,7 @@ export function ProductCard({
             {badge}
           </span>
         )}
+        <PromoBadge product={product} className="bottom-2.5 left-2.5 right-auto top-auto" />
         {/* Línea champagne que se dibuja al pasar el mouse. */}
         <span
           aria-hidden="true"
@@ -116,8 +117,8 @@ export function ProductCard({
           </p>
         )}
         <div className="mt-auto pt-3">
-          <CataloguePrice
-            priceUsd={product.price_usd}
+          <PromoPrice
+            product={product}
             catalogueRate={catalogueRate}
             showUyu={showUyu}
             size="md"

@@ -287,3 +287,43 @@ describe("Nuevo ingreso", () => {
     expect(publishedAgo(null, now)).toBeNull();
   });
 });
+
+describe("Promociones", () => {
+  const base = {
+    id: "p1",
+    name: "Navidad",
+    headline: null,
+    percentOff: 10,
+    startsAt: "2026-12-10T03:00:00.000Z",
+    endsAt: "2026-12-25T03:00:00.000Z",
+    appliesToAllWatches: false,
+    productIds: ["w1"],
+  };
+  const during = Date.parse("2026-12-20T12:00:00.000Z");
+
+  it("calcula el precio promocional redondeado al dólar, igual que la base", async () => {
+    const { promoPriceUsd } = await import("@/lib/promo");
+    expect(promoPriceUsd(1300, 10)).toBe(1170);
+    expect(promoPriceUsd(455, 15)).toBe(387);
+  });
+
+  it("solo aplica a los relojes elegidos y entre las fechas", async () => {
+    const { promoFor } = await import("@/lib/promo");
+    const w1 = { id: "w1", category: "reloj", price_usd: 1300 };
+    const w2 = { id: "w2", category: "reloj", price_usd: 900 };
+    expect(promoFor(base, w1, during)).toMatchObject({ price: 1170, list: 1300, savings: 130, percentOff: 10 });
+    expect(promoFor(base, w2, during)).toBeNull();
+    expect(promoFor(base, w1, Date.parse("2026-12-09T12:00:00.000Z"))).toBeNull();
+    expect(promoFor(base, w1, Date.parse("2026-12-25T03:00:00.000Z"))).toBeNull();
+    const all = { ...base, appliesToAllWatches: true, productIds: [] };
+    expect(promoFor(all, w2, during)?.price).toBe(810);
+    expect(promoFor(all, { id: "a1", category: "accesorio", price_usd: 40 }, during)).toBeNull();
+  });
+
+  it("arma la cuenta regresiva", async () => {
+    const { formatCountdown } = await import("@/lib/promo");
+    expect(formatCountdown((2 * 86400 + 4 * 3600 + 12 * 60 + 9) * 1000)).toBe("2d 04:12:09");
+    expect(formatCountdown(59_000)).toBe("00:00:59");
+    expect(formatCountdown(-5)).toBe("00:00:00");
+  });
+});

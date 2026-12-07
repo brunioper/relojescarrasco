@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { RegMarks } from "@/components/public/micro";
 import { cn } from "@/lib/utils";
+import { PromoBadge, PromoPrice } from "@/components/public/promo";
+import type { PromoProduct } from "@/lib/promo";
 
 export type HeroSlide = {
   slug: string;
@@ -14,6 +16,8 @@ export type HeroSlide = {
   imageUrl: string;
   alt: string;
   priceLabel: string;
+  /** Para el precio de promoción, si hay una vigente. */
+  promoProduct: PromoProduct;
   /** Año, caja y movimiento (ficha técnica del celular). */
   specs: [string, string][];
   /** "Vintage, de 1960 · 36 mm · Acero" (compu). */
@@ -178,7 +182,7 @@ function MobileSlide({ slide, n, priority }: { slide: HeroSlide; n: number; prio
         )}
         <div className="mt-auto pt-3">
           <p className="font-mono text-[0.6rem] uppercase tracking-[0.14em] text-muted-foreground">Precio</p>
-          <p className="text-lg font-semibold tabular">{slide.priceLabel}</p>
+          <PromoPrice product={slide.promoProduct} catalogueRate={null} showUyu={false} size="md" className="tabular" />
           <p className="mt-1 inline-flex items-center gap-1 text-xs underline decoration-gold underline-offset-4">
             Ver reloj <ArrowRight className="h-3 w-3" aria-hidden="true" />
           </p>
@@ -188,6 +192,7 @@ function MobileSlide({ slide, n, priority }: { slide: HeroSlide; n: number; prio
         <RegMarks offset="-8px" />
         <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <Image src={slide.imageUrl} alt={slide.alt} fill priority={priority} sizes="60vw" className="object-cover" />
+          <PromoBadge product={slide.promoProduct} />
         </div>
       </div>
     </Link>
@@ -211,6 +216,7 @@ function DesktopSlide({ slide, n, priority }: { slide: HeroSlide; n: number; pri
               className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.03]"
             />
           </div>
+          <PromoBadge product={slide.promoProduct} className="right-4 top-4" />
         </div>
       </div>
       <div className="mt-3 flex items-start justify-between gap-6 border-t pt-3">
@@ -223,7 +229,7 @@ function DesktopSlide({ slide, n, priority }: { slide: HeroSlide; n: number; pri
             <p className="mt-1 font-mono text-[0.7rem] uppercase tracking-[0.08em] text-muted-foreground">{slide.highlights}</p>
           )}
         </div>
-        <p className="shrink-0 text-lg font-semibold tabular">{slide.priceLabel}</p>
+        <PromoPrice product={slide.promoProduct} catalogueRate={null} showUyu={false} size="md" className="shrink-0 text-right tabular" />
       </div>
     </Link>
   );

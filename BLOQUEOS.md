@@ -33,6 +33,27 @@ HACÉ ESTO:
    dirección y email.
 3. Guardá. En unos minutos aparecen los botones en todo el sitio.
 
+## Promociones (Navidad y fechas especiales) — 2 minutos, una sola vez
+
+1. Supabase → **SQL Editor** → pegá todo `supabase/produccion/promociones.sql` → **Run**.
+   La última línea tiene que devolver una fila con `promotions`.
+2. Panel → **Promociones** → **Nueva promoción**:
+   - "Navidad" o "Fin de año" completan las fechas;
+   - elegí el % y a qué relojes aplica;
+   - Guardar.
+3. Mientras dura, el sitio muestra sola:
+   - la barra negra con la cuenta regresiva;
+   - "−10%" en las fotos y el precio tachado;
+   - en la ficha, "Ahorrás US$ X" y "Precio válido hasta…".
+
+   Al terminar, desaparece sola.
+
+Reglas para que sea legal y creíble:
+- El precio tachado es siempre el precio de lista real del reloj.
+- No subas el precio antes de una promo para "bajarlo".
+- La fecha de fin es real. Si querés extenderla, hacelo antes de que termine.
+- Cada consulta guarda el precio que vio el cliente (Panel → Consultas): respetalo.
+
 ## Aparecer en Google en Uruguay (30 minutos, una sola vez)
 
 El sitio ya tiene una página por marca (`/relojes/omega`, `/relojes/rolex`…), una de

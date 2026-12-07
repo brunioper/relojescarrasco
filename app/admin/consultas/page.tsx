@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { InquiryStatusSelect, WhatsAppReplyButton } from "@/components/admin/inquiry-actions";
 import { formatDateTime } from "@/lib/formatting/date";
+import { formatUsd } from "@/lib/formatting/currency";
 import type { InquiryKind, InquiryStatus } from "@/types/supabase";
 
 export const metadata = { title: "Consultas" };
@@ -43,7 +44,7 @@ export default async function InquiriesPage({
 
   let query = supabase
     .from("inquiries")
-    .select("id, kind, product_label, name, phone, message, status, created_at, products(slug)")
+    .select("id, kind, product_label, name, phone, message, status, created_at, quoted_price_usd, promotion_name, products(slug)")
     .order("created_at", { ascending: false })
     .limit(200);
   if (estado) query = query.eq("status", estado);
@@ -121,6 +122,12 @@ export default async function InquiriesPage({
                         ) : (
                           inquiry.product_label
                         )}
+                      </p>
+                    )}
+                    {inquiry.promotion_name && inquiry.quoted_price_usd !== null && (
+                      <p className="text-sm">
+                        <span className="rounded bg-foreground px-1.5 py-0.5 font-mono text-xs text-gold">{inquiry.promotion_name}</span>{" "}
+                        Vio el precio <strong className="tabular">{formatUsd(Number(inquiry.quoted_price_usd))}</strong>
                       </p>
                     )}
                     {inquiry.message && (
