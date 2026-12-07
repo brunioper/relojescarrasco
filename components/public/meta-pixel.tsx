@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import Script from "next/script";
+import { MetaPixelPageView } from "@/components/public/meta-pixel-pageview";
 
 /**
  * Meta Pixel (medición de campañas de Instagram/Facebook).
@@ -31,6 +33,9 @@ fbq('init','${pixelId}');fbq('track','PageView');`}
           src={`https://www.facebook.com/tr?id=${pixelId}&ev=PageView&noscript=1`}
         />
       </noscript>
+      <Suspense fallback={null}>
+        <MetaPixelPageView />
+      </Suspense>
     </>
   );
 }

@@ -181,6 +181,9 @@ const WORD_FIXES: Record<string, string> = {
   acero: "acero",
   edicion: "edición",
   oceano: "océano",
+  // Modelos con errores de tipeo frecuentes.
+  aquarcer: "Aquaracer",
+  acquaracer: "Aquaracer",
 };
 
 

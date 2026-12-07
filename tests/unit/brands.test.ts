@@ -47,6 +47,7 @@ describe("títulos", () => {
     expect(displayName("Tag Heur Formula 1 Calibre 5", "Tag Heur")).toBe("TAG Heuer Formula 1 Calibre 5");
     expect(displayName("Citzen Automatico Azul", "Citzen")).toBe("Citizen Automático Azul");
     expect(displayName("Tag Heur wk2116", "TAG HEUR")).toBe("TAG Heuer WK2116");
+    expect(displayName("Tag Heur Aquarcer negro", "Tag Heur")).toBe("TAG Heuer Aquaracer negro");
   });
 
   it("agrega tildes frecuentes respetando mayúsculas", () => {

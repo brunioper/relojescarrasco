@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Instagram, Loader2, MessageCircle } from "lucide-react";
+import Link from "next/link";
+import { Instagram, Loader2, Lock, MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createInquiryAction } from "@/app/(public)/consulta-actions";
 import { instagramDmUrl } from "@/lib/inquiry";
@@ -81,6 +82,21 @@ export function ContactFields({
         </p>
       </div>
     </>
+  );
+}
+
+/** Junto al botón: para qué se usa el número (lo mismo que dice la política de privacidad). */
+export function PrivacyNote() {
+  return (
+    <p className="flex items-start justify-center gap-2 text-center text-sm text-muted-foreground">
+      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>
+        Solo lo usamos para responderte. No lo compartimos.{" "}
+        <Link href="/privacidad" className="underline underline-offset-4 hover:text-foreground">
+          Privacidad
+        </Link>
+      </span>
+    </p>
   );
 }
 
@@ -232,9 +248,20 @@ export function InquiryForm({
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFailed(false);
-    if (!name.trim()) return setError("Escribí tu nombre.");
-    if (phone.replace(/\D/g, "").length < 8) return setError("Revisá el número de WhatsApp (ej.: 099 123 456).");
-    if (messageRequired && !message.trim()) return setError("Contanos qué necesitás.");
+    // Si falta algo, el cursor va directo a ese campo (guía de formularios del skill "cro").
+    const focus = (field: string) => document.getElementById(`${idPrefix}-${field}`)?.focus();
+    if (!name.trim()) {
+      focus("nombre");
+      return setError("Escribí tu nombre.");
+    }
+    if (phone.replace(/\D/g, "").length < 8) {
+      focus("whatsapp");
+      return setError("Revisá el número de WhatsApp (ej.: 099 123 456).");
+    }
+    if (messageRequired && !message.trim()) {
+      focus("mensaje");
+      return setError("Contanos qué necesitás.");
+    }
 
     setSending(true);
     setError(null);
@@ -306,6 +333,7 @@ export function InquiryForm({
         {sending && <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />}
         {sending ? "Enviando…" : submitLabel}
       </button>
+      <PrivacyNote />
     </form>
   );
 }

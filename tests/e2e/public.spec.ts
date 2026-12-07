@@ -140,12 +140,12 @@ test.describe("catálogo público", () => {
     await expect(dialog.getByText("Dejanos tu nombre y tu WhatsApp")).toBeVisible();
 
     // Sin datos no se envía.
-    await dialog.getByRole("button", { name: "Enviar consulta" }).click();
+    await dialog.getByRole("button", { name: "Quiero que me escriban" }).click();
     await expect(dialog.getByText("Escribí tu nombre.")).toBeVisible();
 
     await dialog.getByLabel("Tu nombre").fill("Prueba E2E");
     await dialog.getByLabel("Tu WhatsApp").fill("099 123 456");
-    await dialog.getByRole("button", { name: "Enviar consulta" }).click();
+    await dialog.getByRole("button", { name: "Quiero que me escriban" }).click();
     await expect(dialog.getByText("¡Listo, Prueba!")).toBeVisible();
     await expect(dialog.getByText("099 123 456")).toBeVisible();
   });

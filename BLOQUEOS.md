@@ -187,8 +187,17 @@ HACÉ ESTO:
 2. Vercel → proyecto → Settings → Environment Variables → agregar
    `NEXT_PUBLIC_META_PIXEL_ID` con ese número (Production) → Redeploy.
 
-El sitio ya envía los eventos (vista de producto, consulta por Instagram/WhatsApp, vendé tu
-reloj) en cuanto exista esa variable.
+3. **Verificar el dominio** (lo pide Meta para optimizar campañas por conversiones):
+   Configuración del negocio → Seguridad de la marca → Dominios → Agregar
+   `relojescarrasco.com` → opción **Etiqueta meta**. Copiá solo el código que está entre
+   comillas en `content="..."` → en Vercel agregá `META_DOMAIN_VERIFICATION` con ese código →
+   Redeploy → en Meta tocá **Verificar**.
+
+El sitio envía en cuanto exista la variable:
+- **PageView**: cada página que se ve, incluso al navegar sin recargar.
+- **ViewContent**: se abre la ficha de un reloj.
+- **Contact**: se envía "Quiero este reloj" o se toca Instagram/WhatsApp.
+- **Lead**: se envía "Vendé tu reloj" o Contacto.
 
 ## 6. Historias y publicaciones de Instagram → catálogo (Etapa 6) — 20 minutos
 

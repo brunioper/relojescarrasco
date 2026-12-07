@@ -100,7 +100,7 @@ export function InquiryDialog({
             productName={productName}
             tracked={tracked}
             messagePlaceholder="Ej.: ¿Lo puedo ver en persona?"
-            submitLabel="Enviar consulta"
+            submitLabel="Quiero que me escriban"
             fallbackMessage={fallbackMessage}
             instagramUsername={instagramUsername}
             whatsappNumber={whatsappNumber}
