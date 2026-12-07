@@ -3,15 +3,27 @@ import Script from "next/script";
 import { MetaPixelPageView } from "@/components/public/meta-pixel-pageview";
 
 /**
- * Meta Pixel (medición de campañas de Instagram/Facebook).
- *
- * Solo se carga si NEXT_PUBLIC_META_PIXEL_ID está configurada: sin esa
- * variable el sitio no carga ningún script de terceros. El ID se valida
- * como numérico antes de insertarlo en el script.
+ * Pixel de Relojes Carrasco (Events Manager, dado por el dueño el
+ * 2026-12-07). Es público por diseño: aparece en el HTML de cualquier
+ * sitio que lo use. NEXT_PUBLIC_META_PIXEL_ID lo reemplaza si se carga.
  */
+const RELOJES_CARRASCO_PIXEL_ID = "1799305794692300";
+
+/**
+ * ID a usar: el de la variable, o el de la tienda solo en PRODUCCIÓN
+ * (las vistas previas y la compu de desarrollo no mandan datos a Meta).
+ * Se valida como numérico antes de insertarlo en el script.
+ */
+export function metaPixelId(): string | null {
+  const fromEnv = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const id = fromEnv || (process.env.VERCEL_ENV === "production" ? RELOJES_CARRASCO_PIXEL_ID : "");
+  return /^\d{5,20}$/.test(id) ? id : null;
+}
+
+/** Meta Pixel (medición de campañas de Instagram/Facebook). */
 export function MetaPixel() {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  if (!pixelId || !/^\d{5,20}$/.test(pixelId)) return null;
+  const pixelId = metaPixelId();
+  if (!pixelId) return null;
 
   return (
     <>
@@ -42,6 +54,5 @@ fbq('init','${pixelId}');fbq('track','PageView');`}
 
 /** true si el Pixel está activo (para adaptar el texto de privacidad). */
 export function isMetaPixelEnabled(): boolean {
-  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
-  return Boolean(pixelId && /^\d{5,20}$/.test(pixelId));
+  return metaPixelId() !== null;
 }
